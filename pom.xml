@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>fr.gouv.esante.api.sign</groupId>
+	<artifactId>esignsante-lib</artifactId>
+	<version>2.5.0.0-SNAPSHOT</version>
+	<packaging>jar</packaging>
+	<properties>
+		<dss.version>5.12.1</dss.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<java.version>17</java.version>
+	</properties>
+	<scm>
+		<developerConnection>
+			scm:git:http://rhodecode.proxy-dev-forge.asip.hst.fluxus.net/ApplicationsANS/Transverse/esignsante/asip-sign-V2/applicatif/</developerConnection>
+		<tag>HEAD</tag>
+	</scm>
+	<dependencies>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-xades</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-pades</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-pades-pdfbox</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-detailed-report-jaxb</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-policy-jaxb</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-service</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-crl-parser-x509crl</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-token</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>eu.europa.ec.joinup.sd-dss</groupId>
+			<artifactId>dss-utils-apache-commons</artifactId>
+			<version>${dss.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.reflections</groupId>
+			<artifactId>reflections</artifactId>
+			<version>0.10.2</version>
+		</dependency>
+		<dependency>
+			<groupId>org.meanbean</groupId>
+			<artifactId>meanbean</artifactId>
+			<version>2.0.3</version>
+		</dependency>
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+			<version>32.1.2-jre</version>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-engine</artifactId>
+			<version>5.2.0</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>2.0.7</version>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>2.0.7</version>
+		</dependency>
+		<dependency>
+			<groupId>org.javassist</groupId>
+			<artifactId>javassist</artifactId>
+			<version>3.29.2-GA</version>
+		</dependency>
+		<dependency>
+			<groupId>org.freemarker</groupId>
+			<artifactId>freemarker</artifactId>
+			<version>2.3.32</version>
+		</dependency>
+		<dependency>
+			<groupId>com.github.albfernandez</groupId>
+			<artifactId>juniversalchardet</artifactId>
+			<version>2.4.0</version>
+		</dependency>
+		<!--		bouncy castle        -->
+		<dependency>
+			<groupId>org.bouncycastle</groupId>
+			<artifactId>bcprov-jdk15on</artifactId>
+			<version>1.70</version>
+		</dependency>
+		<dependency>
+			<groupId>org.bouncycastle</groupId>
+			<artifactId>bcpkix-jdk15on</artifactId>
+			<version>1.70</version>
+		</dependency>
+	</dependencies>
+	<build>
+		<testResources>
+			<testResource>
+				<directory>src/test/resources</directory>
+				<includes>
+					<include>*.properties</include>
+					<include>*.sh</include>
+				</includes>
+				<filtering>true</filtering>
+			</testResource>
+			<testResource>
+				<directory>src/test/resources/certificates</directory>
+			</testResource>
+			<testResource>
+				<directory>src/test/resources/fichiers</directory>
+			</testResource>
+		</testResources>
+
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.8.0</version>
+				<configuration>
+					<source>${java.version}</source>
+					<target>${java.version}</target>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>com.mycila</groupId>
+				<artifactId>license-maven-plugin</artifactId>
+				<version>3.0</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>format</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<header>licence-header.txt</header>
+					<includes>
+						<include>**/*.java</include>
+						<include>**/*.properties</include>
+					</includes>
+					<strictCheck>true</strictCheck>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>com.googlecode.maven-download-plugin</groupId>
+				<artifactId>download-maven-plugin</artifactId>
+				<version>1.7.1</version>
+				<executions>
+					<execution>
+						<id>download-acr-crl</id>
+						<!-- the wget goal actually binds itself to this phase
+						by default -->
+						<phase>generate-test-resources</phase>
+						<goals>
+							<goal>wget</goal>
+						</goals>
+						<configuration>
+							<url>
+								${artifactory.hostname}/artifactory/crl/ACR-EL-TEST.crl</url>
+							<outputFileName>ACR-EL-TEST.crl</outputFileName>
+							<!-- default target location, just to demonstrate
+							the parameter -->
+							<outputDirectory>
+								${project.build.testOutputDirectory}</outputDirectory>
+							<overwrite>true</overwrite>
+							<skipCache>true</skipCache>
+						</configuration>
+					</execution>
+					<execution>
+						<id>download-aci-crl</id>
+						<!-- the wget goal actually binds itself to this phase
+						by default -->
+						<phase>generate-test-resources</phase>
+						<goals>
+							<goal>wget</goal>
+						</goals>
+						<configuration>
+							<url>
+								${artifactory.hostname}/artifactory/crl/ACI-EL-ORG-TEST.crl</url>
+							<outputFileName>ACI-EL-ORG-TEST.crl</outputFileName>
+							<!-- default target location, just to demonstrate
+							the parameter -->
+							<outputDirectory>
+								${project.build.testOutputDirectory}</outputDirectory>
+							<overwrite>true</overwrite>
+							<skipCache>true</skipCache>
+						</configuration>
+					</execution>
+					<execution>
+						<id>download-acr-crl-std</id>
+						<!-- the wget goal actually binds itself to this phase
+						by default -->
+						<phase>generate-test-resources</phase>
+						<goals>
+							<goal>wget</goal>
+						</goals>
+						<configuration>
+							<url>
+								${artifactory.hostname}/artifactory/crl/ACR-ST-TEST.crl</url>
+							<outputFileName>ACR-ST-TEST.crl</outputFileName>
+							<!-- default target location, just to demonstrate
+							the parameter -->
+							<outputDirectory>
+								${project.build.testOutputDirectory}</outputDirectory>
+							<overwrite>true</overwrite>
+							<skipCache>true</skipCache>
+						</configuration>
+					</execution>
+					<execution>
+						<id>download-openssl-exe</id>
+						<!-- the wget goal actually binds itself to this phase
+						by default -->
+						<phase>generate-test-resources</phase>
+						<goals>
+							<goal>wget</goal>
+						</goals>
+						<configuration>
+							<url>
+								${artifactory.hostname}/artifactory/ext-release-local/org/openssl/1.0.2c/openssl.exe</url>
+							<outputFileName>openssl.exe</outputFileName>
+							<!-- default target location, just to demonstrate
+							the parameter -->
+							<outputDirectory>
+								${project.build.testOutputDirectory}</outputDirectory>
+							<overwrite>false</overwrite>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>bundle-crl</id>
+						<phase>process-test-resources</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<target>
+								<exec osfamily="Windows" executable="cmd.exe"
+									dir="${project.build.testOutputDirectory}/">
+									<arg
+										value="/c openssl.exe crl -inform DER -in ACI-EL-ORG-TEST.crl -out ACI-EL-ORG-TEST.pem" />
+								</exec>
+								<exec osfamily="Windows" executable="cmd.exe"
+									dir="${project.build.testOutputDirectory}/">
+									<arg
+										value="/c openssl.exe crl -inform DER -in ACR-EL-TEST.crl -out ACR-EL-TEST.pem" />
+								</exec>
+								<exec osfamily="Windows" executable="cmd.exe"
+									dir="${project.build.testOutputDirectory}/">
+									<arg
+										value="/c openssl.exe crl -inform DER -in ACR-ST-TEST.crl -out ACR-ST-TEST.pem" />
+								</exec>
+								<!-- <exec osfamily="Windows"
+								executable="cmd.exe"
+								dir="${project.build.testOutputDirectory}/"> -->
+								<!-- <arg value="/c type ACI-EL-ORG-TEST.pem
+								ACR-EL-TEST.pem&gt; ca-bundle.crl" /> -->
+								<!-- </exec> -->
+								<exec osfamily="Windows" executable="cmd.exe"
+									dir="${project.build.testOutputDirectory}/">
+									<arg
+										value="/c type ACI-EL-ORG-TEST.pem ACR-EL-TEST.pem ACR-ST-TEST.pem&gt; ca-bundle.crl" />
+								</exec>
+								<exec osfamily="unix" executable="/bin/bash"
+									dir="${project.build.testOutputDirectory}/">
+									<arg
+										value="${project.build.testOutputDirectory}/bundle-crl.sh" />
+								</exec>
+							</target>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+
+	</build>
+	<profiles>
+		<profile>
+			<activation>
+				<os>
+					<family>Windows</family>
+				</os>
+			</activation>
+			<id>dev</id>
+			<properties>
+				<!--proxy BT -->
+				<artifactory.hostname>
+					http://repo.proxy-dev-forge.asip.hst.fluxus.net</artifactory.hostname>
+			</properties>
+		</profile>
+		<profile>
+			<activation>
+				<os>
+					<family>Linux</family>
+				</os>
+			</activation>
+			<id>jenkins</id>
+			<properties>
+				<artifactory.hostname>http://st-forge.asipsante.fr:8081/</artifactory.hostname>
+			</properties>
+			<distributionManagement>
+				<repository>
+					<id>artifactory</id>
+					<url>${distributionRepositoryJenkinsfile}</url>
+				</repository>
+			</distributionManagement>
+		</profile>
+	</profiles>
+</project>

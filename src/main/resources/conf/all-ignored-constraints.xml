@@ -1,0 +1,545 @@
+<ConstraintsParameters Name="QES AdESQC TL based" xmlns="http://dss.esig.europa.eu/validation/policy">
+	<Description>Custom policy: Validate electronic signatures and indicates whether they are Advanced electronic Signatures (AdES), AdES supported by a Qualified Certificate (AdES/QC) or a
+		Qualified electronic Signature (QES). All certificates and their related chains supporting the signatures are validated against the EU Member State Trusted Lists (this includes
+		signer's certificate and certificates used to validate certificate validity status services - CRLs, OCSP, and time-stamps).
+	</Description>
+	<ContainerConstraints>
+		<AcceptableContainerTypes Level="IGNORE">
+			<Id>ASiC-S</Id>
+			<Id>ASiC-E</Id>
+		</AcceptableContainerTypes>
+<!-- 		<ZipCommentPresent Level="IGNORE" /> -->
+<!-- 		<ZipCommentPresent Level="IGNORE" /> -->
+<!-- 		<AcceptableZipComment Level="IGNORE"> -->
+<!-- 			<Id>mimetype=application/vnd.etsi.asic-s+zip</Id> -->
+<!-- 			<Id>mimetype=application/vnd.etsi.asic-e+zip</Id> -->
+<!-- 		</AcceptableZipComment> -->
+		<MimeTypeFilePresent Level="IGNORE" />
+		<AcceptableMimeTypeFileContent Level="IGNORE">
+			<Id>application/vnd.etsi.asic-s+zip</Id>
+			<Id>application/vnd.etsi.asic-e+zip</Id>
+		</AcceptableMimeTypeFileContent>
+		<ManifestFilePresent Level="IGNORE" />
+		<AllFilesSigned Level="IGNORE" />
+	</ContainerConstraints>
+	<SignatureConstraints>
+		<AcceptablePolicies Level="IGNORE">
+			<Id>ANY_POLICY</Id>
+			<Id>NO_POLICY</Id>
+		</AcceptablePolicies>
+		<PolicyAvailable Level="IGNORE" />
+		<PolicyHashMatch Level="IGNORE" />
+		<AcceptableFormats Level="IGNORE">
+			<Id>*</Id>
+		</AcceptableFormats>
+		<BasicSignatureConstraints>
+			<ReferenceDataExistence Level="FAIL" />
+			<ReferenceDataIntact Level="FAIL" />
+			<SignatureIntact Level="IGNORE" />
+			<ProspectiveCertificateChain Level="IGNORE" />
+<!-- 			<TrustedServiceTypeIdentifier Level="IGNORE"> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/Svctype/CA/QC</Id> -->
+<!-- 			</TrustedServiceTypeIdentifier> -->
+<!-- 			<TrustedServiceStatus Level="IGNORE"> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/undersupervision</Id> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/accredited</Id> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/supervisionincessation</Id> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/granted</Id> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/withdrawn</Id> -->
+<!-- 			</TrustedServiceStatus> -->
+			<SigningCertificate>
+				<Recognition Level="IGNORE" />
+				<Signature Level="IGNORE" />
+				<NotExpired Level="IGNORE" />
+				<AuthorityInfoAccessPresent Level="IGNORE" />
+				<RevocationInfoAccessPresent Level="IGNORE" />
+				<RevocationDataAvailable Level="IGNORE" />
+				<RevocationFreshnessNextUpdate Level="IGNORE" />
+				<KeyUsage Level="IGNORE">
+					<Id>nonRepudiation</Id>
+				</KeyUsage>
+				<SerialNumberPresent Level="IGNORE" />
+				<NotRevoked Level="IGNORE" />
+				<NotOnHold Level="IGNORE" />
+				<NotSelfSigned Level="IGNORE" />
+<!-- 				<Qualification Level="IGNORE" /> -->
+<!-- 				<SupportedByQSCD Level="IGNORE" /> -->
+<!-- 				<IssuedToNaturalPerson Level="INFORM" /> -->
+<!-- 				<IssuedToLegalPerson Level="INFORM" /> -->
+				<UsePseudonym Level="INFORM" />
+				<Cryptographic Level="IGNORE">
+					<AcceptableEncryptionAlgo>
+						<Algo>RSA</Algo>
+						<Algo>DSA</Algo>
+						<Algo>ECDSA</Algo>
+						<Algo>PLAIN-ECDSA</Algo>
+					</AcceptableEncryptionAlgo>
+					<MiniPublicKeySize>
+						<Algo Size="128">DSA</Algo>
+						<Algo Size="1024">RSA</Algo>
+						<Algo Size="192">ECDSA</Algo>
+						<Algo Size="192">PLAIN-ECDSA</Algo>
+					</MiniPublicKeySize>
+					<AcceptableDigestAlgo>
+						<Algo>SHA1</Algo>
+						<Algo>SHA224</Algo>
+						<Algo>SHA256</Algo>
+						<Algo>SHA384</Algo>
+						<Algo>SHA512</Algo>
+						<Algo>SHA3-224</Algo>
+						<Algo>SHA3-256</Algo>
+						<Algo>SHA3-384</Algo>
+						<Algo>SHA3-512</Algo>
+						<Algo>RIPEMD160</Algo>
+					</AcceptableDigestAlgo>
+				</Cryptographic>
+			</SigningCertificate>
+			<CACertificate>
+				<Signature Level="IGNORE" />
+				<NotExpired Level="IGNORE" />
+				<RevocationDataAvailable Level="IGNORE" />
+				<RevocationFreshnessNextUpdate Level="IGNORE" />
+				<NotRevoked Level="IGNORE" />
+				<NotOnHold Level="IGNORE" />
+				<Cryptographic Level="IGNORE">
+					<AcceptableEncryptionAlgo>
+						<Algo>RSA</Algo>
+						<Algo>DSA</Algo>
+						<Algo>ECDSA</Algo>
+						<Algo>PLAIN-ECDSA</Algo>
+					</AcceptableEncryptionAlgo>
+					<MiniPublicKeySize>
+						<Algo Size="128">DSA</Algo>
+						<Algo Size="1024">RSA</Algo>
+						<Algo Size="192">ECDSA</Algo>
+						<Algo Size="192">PLAIN-ECDSA</Algo>
+					</MiniPublicKeySize>
+					<AcceptableDigestAlgo>
+						<Algo>SHA1</Algo>
+						<Algo>SHA224</Algo>
+						<Algo>SHA256</Algo>
+						<Algo>SHA384</Algo>
+						<Algo>SHA512</Algo>
+						<Algo>SHA3-224</Algo>
+						<Algo>SHA3-256</Algo>
+						<Algo>SHA3-384</Algo>
+						<Algo>SHA3-512</Algo>
+						<Algo>RIPEMD160</Algo>
+					</AcceptableDigestAlgo>
+				</Cryptographic>
+			</CACertificate>
+			<Cryptographic Level="IGNORE">
+				<AcceptableEncryptionAlgo>
+					<Algo>RSA</Algo>
+					<Algo>DSA</Algo>
+					<Algo>ECDSA</Algo>
+					<Algo>PLAIN-ECDSA</Algo>
+				</AcceptableEncryptionAlgo>
+				<MiniPublicKeySize>
+					<Algo Size="128">DSA</Algo>
+					<Algo Size="1024">RSA</Algo>
+					<Algo Size="192">ECDSA</Algo>
+					<Algo Size="192">PLAIN-ECDSA</Algo>
+				</MiniPublicKeySize>
+				<AcceptableDigestAlgo>
+					<Algo>SHA1</Algo>
+					<Algo>SHA224</Algo>
+					<Algo>SHA256</Algo>
+					<Algo>SHA384</Algo>
+					<Algo>SHA512</Algo>
+					<Algo>SHA3-224</Algo>
+					<Algo>SHA3-256</Algo>
+					<Algo>SHA3-384</Algo>
+					<Algo>SHA3-512</Algo>
+					<Algo>RIPEMD160</Algo>
+				</AcceptableDigestAlgo>
+			</Cryptographic>
+		</BasicSignatureConstraints>
+		<SignedAttributes>
+			<SigningCertificatePresent Level="IGNORE" />
+			<CertDigestPresent Level="IGNORE" />
+			<CertDigestMatch Level="IGNORE" />
+			<IssuerSerialMatch Level="IGNORE" />
+			<SigningTime Level="IGNORE" />
+<!--		<ContentType Level="IGNORE" value="1.2.840.113549.1.7.1" />
+			<ContentHints Level="IGNORE" value="*" />
+			<CommitmentTypeIndication Level="IGNORE">
+				<Id>1.2.840.113549.1.9.16.6.1</Id>
+				<Id>1.2.840.113549.1.9.16.6.4</Id>
+				<Id>1.2.840.113549.1.9.16.6.5</Id>
+				<Id>1.2.840.113549.1.9.16.6.6</Id>
+			</CommitmentTypeIndication>
+			<SignerLocation Level="IGNORE" />
+			<ContentTimeStamp Level="IGNORE" /> -->
+		</SignedAttributes>
+		<UnsignedAttributes>
+<!--		<CounterSignature Level="IGNORE" /> check presence -->
+		</UnsignedAttributes>
+	</SignatureConstraints>
+	<CounterSignatureConstraints>
+		<BasicSignatureConstraints>
+			<ReferenceDataExistence Level="IGNORE" />
+			<ReferenceDataIntact Level="IGNORE" />
+			<SignatureIntact Level="IGNORE" />
+			<ProspectiveCertificateChain Level="IGNORE" />
+<!-- 			<TrustedServiceTypeIdentifier Level="IGNORE"> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/Svctype/CA/QC</Id> -->
+<!-- 			</TrustedServiceTypeIdentifier> -->
+<!-- 			<TrustedServiceStatus Level="IGNORE"> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/undersupervision</Id> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/accredited</Id> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/supervisionincessation</Id> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/granted</Id> -->
+<!-- 				<Id>http://uri.etsi.org/TrstSvc/TrustedList/Svcstatus/withdrawn</Id> -->
+<!-- 			</TrustedServiceStatus> -->
+			<SigningCertificate>
+				<Recognition Level="IGNORE" />
+				<Signature Level="IGNORE" />
+				<NotExpired Level="IGNORE" />
+				<AuthorityInfoAccessPresent Level="IGNORE" />
+				<RevocationInfoAccessPresent Level="IGNORE" />
+				<RevocationDataAvailable Level="IGNORE" />
+				<RevocationFreshnessNextUpdate Level="IGNORE" />
+				<KeyUsage Level="IGNORE">
+					<Id>nonRepudiation</Id>
+				</KeyUsage>
+				<SerialNumberPresent Level="IGNORE" />
+				<NotRevoked Level="IGNORE" />
+				<NotOnHold Level="IGNORE" />
+				<NotSelfSigned Level="IGNORE" />
+<!-- 				<Qualification Level="IGNORE" /> -->
+<!-- 				<SupportedByQSCD Level="IGNORE" /> -->
+<!-- 				<IssuedToNaturalPerson Level="INFORM" /> -->
+<!-- 				<IssuedToLegalPerson Level="INFORM" /> -->
+				<UsePseudonym Level="INFORM" />
+				<Cryptographic Level="IGNORE">
+					<AcceptableEncryptionAlgo>
+						<Algo>RSA</Algo>
+						<Algo>DSA</Algo>
+						<Algo>ECDSA</Algo>
+						<Algo>PLAIN-ECDSA</Algo>
+					</AcceptableEncryptionAlgo>
+					<MiniPublicKeySize>
+						<Algo Size="128">DSA</Algo>
+						<Algo Size="1024">RSA</Algo>
+						<Algo Size="192">ECDSA</Algo>
+						<Algo Size="192">PLAIN-ECDSA</Algo>
+					</MiniPublicKeySize>
+					<AcceptableDigestAlgo>
+						<Algo>SHA1</Algo>
+						<Algo>SHA224</Algo>
+						<Algo>SHA256</Algo>
+						<Algo>SHA384</Algo>
+						<Algo>SHA512</Algo>
+						<Algo>SHA3-224</Algo>
+						<Algo>SHA3-256</Algo>
+						<Algo>SHA3-384</Algo>
+						<Algo>SHA3-512</Algo>
+						<Algo>RIPEMD160</Algo>
+					</AcceptableDigestAlgo>
+				</Cryptographic>
+			</SigningCertificate>
+			<CACertificate>
+				<Signature Level="IGNORE" />
+				<NotExpired Level="IGNORE" />
+				<RevocationDataAvailable Level="IGNORE" />
+				<RevocationFreshnessNextUpdate Level="IGNORE" />
+				<NotRevoked Level="IGNORE" />
+				<NotOnHold Level="IGNORE" />
+				<Cryptographic Level="IGNORE">
+					<AcceptableEncryptionAlgo>
+						<Algo>RSA</Algo>
+						<Algo>DSA</Algo>
+						<Algo>ECDSA</Algo>
+						<Algo>PLAIN-ECDSA</Algo>
+					</AcceptableEncryptionAlgo>
+					<MiniPublicKeySize>
+						<Algo Size="128">DSA</Algo>
+						<Algo Size="1024">RSA</Algo>
+						<Algo Size="192">ECDSA</Algo>
+						<Algo Size="192">PLAIN-ECDSA</Algo>
+					</MiniPublicKeySize>
+					<AcceptableDigestAlgo>
+						<Algo>SHA1</Algo>
+						<Algo>SHA224</Algo>
+						<Algo>SHA256</Algo>
+						<Algo>SHA384</Algo>
+						<Algo>SHA512</Algo>
+						<Algo>SHA3-224</Algo>
+						<Algo>SHA3-256</Algo>
+						<Algo>SHA3-384</Algo>
+						<Algo>SHA3-512</Algo>
+						<Algo>RIPEMD160</Algo>
+					</AcceptableDigestAlgo>
+				</Cryptographic>
+			</CACertificate>
+			<Cryptographic Level="IGNORE">
+				<AcceptableEncryptionAlgo>
+					<Algo>RSA</Algo>
+					<Algo>DSA</Algo>
+					<Algo>ECDSA</Algo>
+					<Algo>PLAIN-ECDSA</Algo>
+				</AcceptableEncryptionAlgo>
+				<MiniPublicKeySize>
+					<Algo Size="128">DSA</Algo>
+					<Algo Size="1024">RSA</Algo>
+					<Algo Size="192">ECDSA</Algo>
+					<Algo Size="192">PLAIN-ECDSA</Algo>
+				</MiniPublicKeySize>
+				<AcceptableDigestAlgo>
+					<Algo>SHA1</Algo>
+					<Algo>SHA224</Algo>
+					<Algo>SHA256</Algo>
+					<Algo>SHA384</Algo>
+					<Algo>SHA512</Algo>
+					<Algo>SHA3-224</Algo>
+					<Algo>SHA3-256</Algo>
+					<Algo>SHA3-384</Algo>
+					<Algo>SHA3-512</Algo>
+					<Algo>RIPEMD160</Algo>
+				</AcceptableDigestAlgo>
+			</Cryptographic>
+		</BasicSignatureConstraints>
+		<SignedAttributes>
+			<SigningCertificatePresent Level="IGNORE" />
+			<CertDigestPresent Level="IGNORE" />
+			<CertDigestMatch Level="IGNORE" />
+			<IssuerSerialMatch Level="IGNORE" />
+			<SigningTime Level="IGNORE" />
+<!--		<ContentType Level="IGNORE" value="1.2.840.113549.1.7.1" />
+			<ContentHints Level="IGNORE" value="*" />
+			<CommitmentTypeIndication Level="IGNORE">
+				<Id>1.2.840.113549.1.9.16.6.1</Id>
+				<Id>1.2.840.113549.1.9.16.6.4</Id>
+				<Id>1.2.840.113549.1.9.16.6.5</Id>
+				<Id>1.2.840.113549.1.9.16.6.6</Id>
+			</CommitmentTypeIndication>
+			<SignerLocation Level="IGNORE" />
+			<ContentTimeStamp Level="IGNORE" /> -->
+		</SignedAttributes>
+	</CounterSignatureConstraints>
+	<Timestamp>
+		<TimestampDelay Level="IGNORE" Unit="DAYS" Value="0" />
+		<RevocationTimeAgainstBestSignatureTime	Level="IGNORE" />
+		<BestSignatureTimeBeforeIssuanceDateOfSigningCertificate Level="IGNORE" />
+		<Coherence Level="IGNORE" />
+		<BasicSignatureConstraints>
+			<ReferenceDataExistence Level="IGNORE" />
+			<ReferenceDataIntact Level="IGNORE" />
+			<SignatureIntact Level="IGNORE" />
+			<ProspectiveCertificateChain Level="IGNORE" />
+			<SigningCertificate>
+				<Recognition Level="IGNORE" />
+				<Signature Level="IGNORE" />
+				<NotExpired Level="IGNORE" />
+				<RevocationDataAvailable Level="IGNORE" />
+				<RevocationFreshnessNextUpdate Level="IGNORE" />
+				<NotRevoked Level="IGNORE" />
+				<NotOnHold Level="IGNORE" />
+				<NotSelfSigned Level="IGNORE" />
+				<Cryptographic Level="IGNORE">
+					<AcceptableEncryptionAlgo>
+						<Algo>RSA</Algo>
+						<Algo>DSA</Algo>
+						<Algo>ECDSA</Algo>
+						<Algo>PLAIN-ECDSA</Algo>
+					</AcceptableEncryptionAlgo>
+					<MiniPublicKeySize>
+						<Algo Size="128">DSA</Algo>
+						<Algo Size="1024">RSA</Algo>
+						<Algo Size="192">ECDSA</Algo>
+						<Algo Size="192">PLAIN-ECDSA</Algo>
+					</MiniPublicKeySize>
+					<AcceptableDigestAlgo>
+						<Algo>SHA1</Algo>
+						<Algo>SHA224</Algo>
+						<Algo>SHA256</Algo>
+						<Algo>SHA384</Algo>
+						<Algo>SHA512</Algo>
+						<Algo>SHA3-224</Algo>
+						<Algo>SHA3-256</Algo>
+						<Algo>SHA3-384</Algo>
+						<Algo>SHA3-512</Algo>
+						<Algo>RIPEMD160</Algo>
+					</AcceptableDigestAlgo>
+				</Cryptographic>
+			</SigningCertificate>
+			<CACertificate>
+				<Signature Level="IGNORE" />
+				<NotExpired Level="IGNORE" />
+				<RevocationDataAvailable Level="IGNORE" />
+				<RevocationFreshnessNextUpdate Level="IGNORE" />
+				<NotRevoked Level="IGNORE" />
+				<NotOnHold Level="IGNORE" />
+				<Cryptographic Level="IGNORE">
+					<AcceptableEncryptionAlgo>
+						<Algo>RSA</Algo>
+						<Algo>DSA</Algo>
+						<Algo>ECDSA</Algo>
+						<Algo>PLAIN-ECDSA</Algo>
+					</AcceptableEncryptionAlgo>
+					<MiniPublicKeySize>
+						<Algo Size="128">DSA</Algo>
+						<Algo Size="1024">RSA</Algo>
+						<Algo Size="192">ECDSA</Algo>
+						<Algo Size="192">PLAIN-ECDSA</Algo>
+					</MiniPublicKeySize>
+					<AcceptableDigestAlgo>
+						<Algo>SHA1</Algo>
+						<Algo>SHA224</Algo>
+						<Algo>SHA256</Algo>
+						<Algo>SHA384</Algo>
+						<Algo>SHA512</Algo>
+						<Algo>SHA3-224</Algo>
+						<Algo>SHA3-256</Algo>
+						<Algo>SHA3-384</Algo>
+						<Algo>SHA3-512</Algo>
+						<Algo>RIPEMD160</Algo>
+					</AcceptableDigestAlgo>
+				</Cryptographic>
+			</CACertificate>
+			<Cryptographic Level="IGNORE">
+				<AcceptableEncryptionAlgo>
+					<Algo>RSA</Algo>
+					<Algo>DSA</Algo>
+					<Algo>ECDSA</Algo>
+					<Algo>PLAIN-ECDSA</Algo>
+				</AcceptableEncryptionAlgo>
+				<MiniPublicKeySize>
+					<Algo Size="128">DSA</Algo>
+					<Algo Size="1024">RSA</Algo>
+					<Algo Size="192">ECDSA</Algo>
+					<Algo Size="192">PLAIN-ECDSA</Algo>
+				</MiniPublicKeySize>
+				<AcceptableDigestAlgo>
+					<Algo>SHA1</Algo>
+					<Algo>SHA224</Algo>
+					<Algo>SHA256</Algo>
+					<Algo>SHA384</Algo>
+					<Algo>SHA512</Algo>
+					<Algo>SHA3-224</Algo>
+					<Algo>SHA3-256</Algo>
+					<Algo>SHA3-384</Algo>
+					<Algo>SHA3-512</Algo>
+					<Algo>RIPEMD160</Algo>
+				</AcceptableDigestAlgo>
+			</Cryptographic>
+		</BasicSignatureConstraints>
+	</Timestamp>
+	<Revocation>
+		<BasicSignatureConstraints>
+			<ReferenceDataExistence Level="IGNORE" />
+			<ReferenceDataIntact Level="IGNORE" />
+			<SignatureIntact Level="IGNORE" />
+			<ProspectiveCertificateChain Level="IGNORE" />
+			<SigningCertificate>
+				<Recognition Level="IGNORE" />
+				<Signature Level="IGNORE" />
+				<NotExpired Level="IGNORE" />
+				<RevocationDataAvailable Level="IGNORE" />
+				<RevocationFreshnessNextUpdate Level="IGNORE" />
+				<NotRevoked Level="IGNORE" />
+				<NotOnHold Level="IGNORE" />
+				<Cryptographic Level="IGNORE">
+					<AcceptableEncryptionAlgo>
+						<Algo>RSA</Algo>
+						<Algo>DSA</Algo>
+						<Algo>ECDSA</Algo>
+						<Algo>PLAIN-ECDSA</Algo>
+					</AcceptableEncryptionAlgo>
+					<MiniPublicKeySize>
+						<Algo Size="128">DSA</Algo>
+						<Algo Size="1024">RSA</Algo>
+						<Algo Size="192">ECDSA</Algo>
+						<Algo Size="192">PLAIN-ECDSA</Algo>
+					</MiniPublicKeySize>
+					<AcceptableDigestAlgo>
+						<Algo>SHA1</Algo>
+						<Algo>SHA224</Algo>
+						<Algo>SHA256</Algo>
+						<Algo>SHA384</Algo>
+						<Algo>SHA512</Algo>
+						<Algo>SHA3-224</Algo>
+						<Algo>SHA3-256</Algo>
+						<Algo>SHA3-384</Algo>
+						<Algo>SHA3-512</Algo>
+						<Algo>RIPEMD160</Algo>
+					</AcceptableDigestAlgo>
+				</Cryptographic>
+			</SigningCertificate>
+			<CACertificate>
+				<Signature Level="IGNORE" />
+				<NotExpired Level="IGNORE" />
+				<RevocationDataAvailable Level="IGNORE" />
+				<RevocationFreshnessNextUpdate Level="IGNORE" />
+				<NotRevoked Level="IGNORE" />
+				<NotOnHold Level="IGNORE" />
+				<Cryptographic Level="IGNORE">
+					<AcceptableEncryptionAlgo>
+						<Algo>RSA</Algo>
+						<Algo>DSA</Algo>
+						<Algo>ECDSA</Algo>
+						<Algo>PLAIN-ECDSA</Algo>
+					</AcceptableEncryptionAlgo>
+					<MiniPublicKeySize>
+						<Algo Size="128">DSA</Algo>
+						<Algo Size="1024">RSA</Algo>
+						<Algo Size="192">ECDSA</Algo>
+						<Algo Size="192">PLAIN-ECDSA</Algo>
+					</MiniPublicKeySize>
+					<AcceptableDigestAlgo>
+						<Algo>SHA1</Algo>
+						<Algo>SHA224</Algo>
+						<Algo>SHA256</Algo>
+						<Algo>SHA384</Algo>
+						<Algo>SHA512</Algo>
+						<Algo>SHA3-224</Algo>
+						<Algo>SHA3-256</Algo>
+						<Algo>SHA3-384</Algo>
+						<Algo>SHA3-512</Algo>
+						<Algo>RIPEMD160</Algo>
+					</AcceptableDigestAlgo>
+				</Cryptographic>
+			</CACertificate>
+			<Cryptographic Level="IGNORE">
+				<AcceptableEncryptionAlgo>
+					<Algo>RSA</Algo>
+					<Algo>DSA</Algo>
+					<Algo>ECDSA</Algo>
+					<Algo>PLAIN-ECDSA</Algo>
+				</AcceptableEncryptionAlgo>
+				<MiniPublicKeySize>
+					<Algo Size="128">DSA</Algo>
+					<Algo Size="1024">RSA</Algo>
+					<Algo Size="192">ECDSA</Algo>
+					<Algo Size="192">PLAIN-ECDSA</Algo>
+				</MiniPublicKeySize>
+				<AcceptableDigestAlgo>
+					<Algo>SHA1</Algo>
+					<Algo>SHA224</Algo>
+					<Algo>SHA256</Algo>
+					<Algo>SHA384</Algo>
+					<Algo>SHA512</Algo>
+					<Algo>SHA3-224</Algo>
+					<Algo>SHA3-256</Algo>
+					<Algo>SHA3-384</Algo>
+					<Algo>SHA3-512</Algo>
+					<Algo>RIPEMD160</Algo>
+				</AcceptableDigestAlgo>
+			</Cryptographic>
+		</BasicSignatureConstraints>
+	</Revocation>
+	<Cryptographic />
+	<!-- <Cryptographic> <AlgoExpirationDate Format="yyyy-MM-dd"> <Algo Date="2017-02-24">SHA1</Algo> <Algo Date="2035-02-24">SHA224</Algo> <Algo Date="2035-02-24">SHA256</Algo> <Algo 
+		Date="2035-02-24">SHA384</Algo> <Algo Date="2035-02-24">SHA512</Algo> <Algo Date="2017-02-24">RIPEMD160</Algo> <Algo Date="2017-02-24">DSA128</Algo> <Algo Date="2015-02-24">RSA1024</Algo> 
+		<Algo Date="2015-02-24">RSA1536</Algo> <Algo Date="2020-02-24">RSA2048</Algo> <Algo Date="2020-02-24">RSA3072</Algo> <Algo Date="2035-02-24">RSA4096</Algo> <Algo Date="2035-02-24">ECDSA192</Algo> 
+		<Algo Date="2035-02-24">ECDSA256</Algo> </AlgoExpirationDate> </Cryptographic> -->
+	
+	<!-- eIDAS REGL 910/EU/2014 --> 
+	<eIDAS>
+		<TLFreshness Level="IGNORE" Unit="HOURS" Value="6" />
+		<TLNotExpired Level="IGNORE" />
+		<TLWellSigned Level="IGNORE" />
+		<TLVersion Level="IGNORE" value="5" />
+	</eIDAS>
+</ConstraintsParameters>
