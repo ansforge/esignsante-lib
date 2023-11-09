@@ -1,3 +1,6 @@
+/**
+ * (c) Copyright 1998-2023, ANS. All rights reserved.
+ */
 package eu.europa.esig.dss.token;
 
 import java.security.KeyStore;

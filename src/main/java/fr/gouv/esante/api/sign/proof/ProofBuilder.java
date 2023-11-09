@@ -1,13 +1,13 @@
 /**
- * (c) Copyright 1998-2020, ANS. All rights reserved.
+ * (c) Copyright 1998-2023, ANS. All rights reserved.
  */
 package fr.gouv.esante.api.sign.proof;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringWriter;
+import java.nio.file.Files;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.cert.CertificateFactory;
@@ -30,7 +30,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import eu.europa.esig.dss.diagnostic.CertificateWrapper;
-import eu.europa.esig.dss.diagnostic.DiagnosticData;
 import eu.europa.esig.dss.diagnostic.jaxb.XmlSignature;
 import eu.europa.esig.dss.enumerations.DigestAlgorithm;
 import eu.europa.esig.dss.model.x509.CertificateToken;
@@ -56,355 +55,312 @@ import freemarker.template.TemplateExceptionHandler;
  */
 public class ProofBuilder {
 
-    /**
-     * Logger pour la classe.
-     */
-    private static final Logger LOG = LoggerFactory.getLogger(ProofBuilder.class);
+	/**
+	 * Logger pour la classe.
+	 */
+	private static final Logger LOG = LoggerFactory.getLogger(ProofBuilder.class);
 
-    /**
-     * Proof from verif sign.
-     *
-     * @param signedDocumentBytes the signed document's bytes
-     * @param rapport        the rapport
-     * @param bundleCA       the bundle CA
-     * @param crls           the crls
-     * @param pParams        the params
-     * @return the string
-     */
-    public String proofFromVerifSign(final byte[] signedDocumentBytes, RapportValidationSignature rapport,
-                                     CommonTrustedCertificateSource bundleCA, Collection<byte[]> crls,
-                                     ProofParameters pParams) {
-        LOG.info("Début de la génération de preuve.");
+	/**
+	 * Generic proof builder.
+	 *
+	 * @param proofContent the content to make a proof from
+	 * @param bundleCA     the bundle CA
+	 * @param crls         the crls
+	 * @param pParams      the params
+	 * @return the string
+	 */
+	public String makeGenericProof(ProofContentWrapper proofContent) {
+		LOG.info("Début de la génération de preuve.");
 
-        // Configuration du format de date à utiliser
-        final SimpleDateFormat sdfIso8601;
-        sdfIso8601 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX");
-        sdfIso8601.setTimeZone(TimeZone.getTimeZone("UTC"));
+		boolean isSignProof = proofContent.getSignedDocumentBytes() != null;
+		final String proofTemplate;
+		if (isSignProof) {
+			proofTemplate = Vars.PROOF_TEMPLATE_SIGN.getVar();
+		} else {
+			proofTemplate = Vars.PROOF_TEMPLATE_CERT.getVar();
+		}
 
-        // configuration de l'outil de templating (freemarker)
-        final Configuration cfg = new Configuration(Configuration.VERSION_2_3_32);
-        cfg.setDefaultEncoding("UTF-8");
-        cfg.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);
-        Template template = null;
-        try {
-            final InputStream templateIS = this.getClass().getClassLoader()
-                    .getResourceAsStream(Vars.CONFDIR.getVar() + Vars.PROOF_TEMPLATE_SIGN.getVar());
+		// Configuration du format de date à utiliser
+		final SimpleDateFormat sdfIso8601;
+		sdfIso8601 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX");
+		sdfIso8601.setTimeZone(TimeZone.getTimeZone("UTC"));
 
-            final File tempFile = File.createTempFile("signTemp", null);
+		// configuration de l'outil de templating (freemarker)
+		final var cfg = new Configuration(Configuration.VERSION_2_3_32);
+		cfg.setDefaultEncoding("UTF-8");
+		cfg.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);
+		Template template = null;
+		try {
+			final InputStream templateIS = this.getClass().getClassLoader()
+					.getResourceAsStream(Vars.CONFDIR.getVar() + proofTemplate);
 
-            tempFile.deleteOnExit();
+			final var tempFile = Files.createTempFile("proofTemp", null).toFile();
+			tempFile.deleteOnExit();
 
-            cfg.setDirectoryForTemplateLoading(tempFile.getParentFile());
+			cfg.setDirectoryForTemplateLoading(tempFile.getParentFile());
+			
+			FileUtils.copyInputStreamToFile(templateIS, tempFile);
 
-            FileUtils.copyInputStreamToFile(templateIS, tempFile);
+			/* Sélection du template à utiliser pour générer la preuve */
+			template = cfg.getTemplate(tempFile.getName());
 
-            /* Sélection du template à utiliser pour générer la preuve */
-            template = cfg.getTemplate(tempFile.getName());
+			templateIS.close();
+		} catch (final IOException e1) {
+			LOG.error(ExceptionUtils.getStackTrace(e1));
+		}
 
-            templateIS.close();
-        } catch (final IOException e1) {
-            LOG.error(ExceptionUtils.getStackTrace(e1));
-        }
-        
-        // Beans stockant les données requises pour générer la preuve.
-        final ProofBeanLibInfos proofLibInfos = new ProofBeanLibInfos();
-        final ProofBeanRequestInfos proofRequestInfos = new ProofBeanRequestInfos();
-        final ProofBeanObjectInfos proofObjectInfos = new ProofBeanObjectInfos();
-        // RequestInfos
-        proofRequestInfos.setRequestType(pParams.getRequestType());
-        proofRequestInfos.setProofTag(pParams.getProofTag());
-        proofRequestInfos.setRequestid(pParams.getRequestid());
-        proofRequestInfos.setApplicantId(pParams.getApplicantId());
-        proofRequestInfos.setProofId(UUID.randomUUID().toString());
-        proofRequestInfos.setOpenidBeans(pParams.getOpenidTokens());
-        final Date now = new Date();
-        proofRequestInfos.setCreatedDate(sdfIso8601.format(now));
-        // Document
-        final String objet64 = Base64.getEncoder().encodeToString(signedDocumentBytes);
-        LOG.info("Transformation du document signé en base 64 terminée.");
-        final DiagnosticData diagData = rapport.getReports().getDiagnosticData();
-        proofObjectInfos.setObject(objet64);
+		// Beans stockant les données requises pour générer la preuve.
+		final var proofLibInfos = new ProofBeanLibInfos();
+		final var proofRequestInfos = new ProofBeanRequestInfos();
+		final var proofObjectInfos = new ProofBeanObjectInfos();
 
-        // ObjectInfos
-        if (diagData.getFirstSignatureFormat() != null) {
-            String signatureFormat = diagData.getFirstSignatureFormat().toString();
-            // Correction fiche 29831
-            if ("XML-NOT-ETSI".equals(signatureFormat)) {
-                signatureFormat = "XMLDSig";
-            }
-            proofObjectInfos.setType(signatureFormat + " Signature");
-        } else {
-            proofObjectInfos.setType("");
-        }
+		requestInfos(proofContent, proofRequestInfos, sdfIso8601);
+		
+		objectInfos(proofContent, proofObjectInfos);
 
-        if (diagData.getFirstSignatureId() != null &&
-                !diagData.getSignatureById(diagData.getFirstSignatureId()).getCertificateChain().isEmpty()) {
-            final String signatureId = diagData.getFirstSignatureId();
-            final String signingCertificateId = diagData.getSigningCertificateId(signatureId);
-            proofObjectInfos.setCertSubject(diagData.getCertificateDN(signingCertificateId));
-        } else {
-            proofObjectInfos.setCertSubject("");
-        }
-        
-        proofObjectInfos.setCertSignBase64Encoded(getCertificateBase64Encoded(rapport.getReports()));
+		// CA & CRLs
+		alimCACRL(proofContent, proofObjectInfos, sdfIso8601);
+		assert proofObjectInfos.getCas() != null;
+		assert proofObjectInfos.getCrls() != null;
 
-        // Ajout des autorités de confiance
-        final List<CABean> listCa = new ArrayList<>();
-        for (final CertificateToken cToken : bundleCA.getCertificates()) {
-            final CABean caBean = new CABean();
-            if (cToken.getCertificate().getIssuerX500Principal() != null) {
-                caBean.setIssuerName(cToken.getCertificate().getIssuerX500Principal().getName());
-            }
-            caBean.setSerialNumber(cToken.getSerialNumber().toString());
-            caBean.setBase64Encoded(Base64.getEncoder().encodeToString(cToken.getEncoded()));
-            caBean.setDigestAlgo(DigestAlgorithm.SHA256.getName());
-            caBean.setDigestValue(Base64.getEncoder().encodeToString(cToken.getDigest(DigestAlgorithm.SHA256)));
-            listCa.add(caBean);
+		// Alimentation du template
+		final var finalProofResult = alimProof(template, proofContent, proofLibInfos, proofRequestInfos,
+				proofObjectInfos);
 
-        }
-        proofObjectInfos.setCas(listCa);
+		LOG.info("Fin de la génération de preuve.");
 
-        // Ajout des CRL utilisées pour vérifier la signature.
-        final List<CRLBean> listCrl = new ArrayList<>();
-        final InputStream[] valuesCRL = crls.stream().map(ByteArrayInputStream::new)
-                .toArray(ByteArrayInputStream[]::new);
+		return finalProofResult;
+	}
 
-        for (final InputStream inStream : valuesCRL) {
-            try {
-                final CRLBean crlBean = new CRLBean();
-                final CertificateFactory cf = CertificateFactory.getInstance("X.509");
-                final X509CRL crl = (X509CRL) cf.generateCRL(inStream);
-                crlBean.setBase64Encoded(Base64.getEncoder().encodeToString(crl.getEncoded()));
-                crlBean.setIssuerName(crl.getIssuerX500Principal().getName());
-                crlBean.setIssueTime(sdfIso8601.format(crl.getThisUpdate()));
-                final MessageDigest md = MessageDigest.getInstance("SHA-256");
-                final byte[] digestValueByte = md.digest(crl.getEncoded());
-                final String digestValue = Base64.getEncoder().encodeToString(digestValueByte);
-                crlBean.setDigestAlgo(org.apache.xml.security.algorithms.MessageDigestAlgorithm.ALGO_ID_DIGEST_SHA256);
-                crlBean.setDigestValue(digestValue);
-                listCrl.add(crlBean);
-                inStream.close();
-            } catch (GeneralSecurityException | IOException e) {
-                LOG.error(ExceptionUtils.getStackTrace(e));
-            }
-        }
+	private void alimCACRL(ProofContentWrapper proofContent, ProofBeanObjectInfos proofObjectInfos,
+			SimpleDateFormat sdfIso8601) {
+		// Ajout des autorités de confiance
+		final List<CABean> listCa = new ArrayList<>();
+		for (final CertificateToken cToken : proofContent.getBundleCA().getCertificates()) {
+			final var caBean = new CABean();
+			if (cToken.getCertificate().getIssuerX500Principal() != null) {
+				caBean.setIssuerName(cToken.getCertificate().getIssuerX500Principal().getName());
+			}
+			caBean.setSerialNumber(cToken.getSerialNumber().toString());
+			caBean.setBase64Encoded(Base64.getEncoder().encodeToString(cToken.getEncoded()));
+			caBean.setDigestAlgo(DigestAlgorithm.SHA256.getName());
+			caBean.setDigestValue(Base64.getEncoder().encodeToString(cToken.getDigest(DigestAlgorithm.SHA256)));
+			listCa.add(caBean);
 
-        proofObjectInfos.setCrls(listCrl);
-        
-        final String rulesConf = "rules=" + rapport.getRules().stream().map(c -> c.getClass().getSimpleName())
-                .collect(Collectors.joining(","));
-        final String responseError = rapport.getListeErreurSignature().stream().map(ErreurSignature::getMessage)
-                .collect(Collectors.joining("; "));
-        final String encodedRespErr = new String(Base64.getEncoder().encode(responseError.getBytes()));
-        
-        // Alimentation du template
-        final Map<String, Object> valueMap = new HashMap<>();
-        valueMap.put("comp", proofLibInfos.getComp());
-        valueMap.put("compVersionMajor", pParams.getVersion().getMajor());
-        valueMap.put("compVersionMinor", pParams.getVersion().getMinor());
-        valueMap.put("compVersionPatch", pParams.getVersion().getPatch());
-        valueMap.put("compVersionIteration", pParams.getVersion().getIteration());
-        valueMap.put("compVersionFull", pParams.getVersion().getFull());
-        valueMap.put("proofId", proofRequestInfos.getProofId());
-        valueMap.put("createdDate", proofRequestInfos.getCreatedDate());
-        valueMap.put("rulesConf", rulesConf);
-        valueMap.put("object", proofObjectInfos.getObject());
-        valueMap.put("type", proofObjectInfos.getType());
-        valueMap.put("certSubject", proofObjectInfos.getCertSubject());
-        valueMap.put("certSignBase64Encoded", proofObjectInfos.getCertSignBase64Encoded());
-        valueMap.put("CAs", proofObjectInfos.getCas());
-        valueMap.put("CRLs", proofObjectInfos.getCrls());
-        valueMap.put("responseError", encodedRespErr);
-        valueMap.put("requesttype", proofRequestInfos.getRequestType());
-        valueMap.put("requestid", proofRequestInfos.getRequestid());
-        valueMap.put("prooftag", proofRequestInfos.getProofTag());
-        valueMap.put("applicantId", proofRequestInfos.getApplicantId());
-        valueMap.put("operationName", pParams.getOpName());
-        valueMap.put("responseStatus", "valide:" + rapport.isValide());
-        valueMap.put("OpenIdTokens", proofRequestInfos.getOpenidBeans());
+		}
+		proofObjectInfos.setCas(listCa);
 
-        final StringWriter out = new StringWriter();
-        try {
-            assert template != null;
-            template.process(valueMap, out);
-            out.close();
+		// Ajout des CRL utilisées pour vérifier la signature.
+		final List<CRLBean> listCrl = new ArrayList<>();
+		final InputStream[] valuesCRL = proofContent.getCrls().stream().map(ByteArrayInputStream::new)
+				.toArray(ByteArrayInputStream[]::new);
 
-        } catch (TemplateException | IOException e) {
-            LOG.error(ExceptionUtils.getStackTrace(e));
-        }
+		for (final InputStream inStream : valuesCRL) {
+			try {
+				final var crlBean = new CRLBean();
+				final var cf = CertificateFactory.getInstance("X.509");
+				final X509CRL crl = (X509CRL) cf.generateCRL(inStream);
+				crlBean.setBase64Encoded(Base64.getEncoder().encodeToString(crl.getEncoded()));
+				crlBean.setIssuerName(crl.getIssuerX500Principal().getName());
+				crlBean.setIssueTime(sdfIso8601.format(crl.getThisUpdate()));
+				final var md = MessageDigest.getInstance("SHA-256");
+				final var digestValueByte = md.digest(crl.getEncoded());
+				final var digestValue = Base64.getEncoder().encodeToString(digestValueByte);
+				crlBean.setDigestAlgo(org.apache.xml.security.algorithms.MessageDigestAlgorithm.ALGO_ID_DIGEST_SHA256);
+				crlBean.setDigestValue(digestValue);
+				listCrl.add(crlBean);
+				inStream.close();
+			} catch (GeneralSecurityException | IOException e) {
+				LOG.error(ExceptionUtils.getStackTrace(e));
+			}
+		}
 
-        LOG.info("Fin de la génération de preuve.");
+		proofObjectInfos.setCrls(listCrl);
+	}
 
-        return out.toString();
-    }
+	private void objectInfos(ProofContentWrapper proofContent, ProofBeanObjectInfos proofObjectInfos) {
+		boolean isSignProof = proofContent.getSignedDocumentBytes() != null;
+		
+		if (isSignProof) {
+			// Document
+			final var objet64 = Base64.getEncoder().encodeToString(proofContent.getSignedDocumentBytes());
+			LOG.info("Transformation du document signé en base 64 terminée.");
+			final var diagData = proofContent.getRapportSign().getReports().getDiagnosticData();
+			proofObjectInfos.setObject(objet64);
 
-    /**
-     * Proof from verif cert.
-     *
-     * @param rapport      the rcw
-     * @param bundleCA the bundle CA
-     * @param crls     the crls
-     * @param pParams  the params
-     * @return the string
-     */
-    public String proofFromVerifCert(RapportValidationCertificat rapport, CommonTrustedCertificateSource bundleCA,
-            Collection<byte[]> crls, ProofParameters pParams) {
+			if (diagData.getFirstSignatureFormat() != null) {
+				var signatureFormat = diagData.getFirstSignatureFormat().toString();
+				// Correction fiche 29831
+				if ("XML-NOT-ETSI".equals(signatureFormat)) {
+					signatureFormat = "XMLDSig";
+				}
+				proofObjectInfos.setType(signatureFormat + " Signature");
+			} else {
+				proofObjectInfos.setType("");
+			}
 
-        // Configuration du format de date à utiliser
-        final SimpleDateFormat sdfIso8601;
-        sdfIso8601 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX");
-        sdfIso8601.setTimeZone(TimeZone.getTimeZone("UTC"));
+			if (diagData.getFirstSignatureId() != null
+					&& !diagData.getSignatureById(diagData.getFirstSignatureId()).getCertificateChain().isEmpty()) {
+				final var signatureId = diagData.getFirstSignatureId();
+				final var signingCertificateId = diagData.getSigningCertificateId(signatureId);
+				proofObjectInfos.setCertSubject(diagData.getCertificateDN(signingCertificateId));
+			} else {
+				proofObjectInfos.setCertSubject("");
+			}
 
-        // configuration de l'outil de templating (freemarker)
-        final Configuration cfg = new Configuration(Configuration.VERSION_2_3_32);
-        cfg.setDefaultEncoding("UTF-8");
-        cfg.setTemplateExceptionHandler(TemplateExceptionHandler.RETHROW_HANDLER);
-        Template template = null;
-        try {
-            final InputStream templateIS = this.getClass().getClassLoader()
-                    .getResourceAsStream(Vars.CONFDIR.getVar() + Vars.PROOF_TEMPLATE_CERT.getVar());
+			proofObjectInfos
+					.setCertSignBase64Encoded(getCertificateBase64Encoded(proofContent.getRapportSign().getReports()));
+		} else { // if proof is for certificate's validation
+			proofObjectInfos.setType("CERT");
 
-            final File tempFile = File.createTempFile("certTemp", null);
+			if (!proofContent.getRapportCert().getRapportCertificatDSS().getDiagnosticDataJaxb().getUsedCertificates()
+					.isEmpty()) {
+				final var certificateId = proofContent.getRapportCert().getRapportCertificatDSS()
+						.getDiagnosticDataJaxb().getUsedCertificates().get(0).getId();
+				proofObjectInfos.setCertSubject(proofContent.getRapportCert().getRapportCertificatDSS()
+						.getDiagnosticData().getCertificateDN(certificateId));
+				proofObjectInfos.setObject(
+						getCertificateBase64Encoded(proofContent.getRapportCert().getRapportCertificatDSS()));
+			}
+		}
+	}
+	
+	private void requestInfos(ProofContentWrapper proofContent, ProofBeanRequestInfos proofRequestInfos, SimpleDateFormat sdfIso8601) {
+		boolean isSignProof = proofContent.getSignedDocumentBytes() != null;
+		
+		proofRequestInfos.setRequestType(proofContent.getpParams().getRequestType());
+		proofRequestInfos.setProofTag(proofContent.getpParams().getProofTag());
+		proofRequestInfos.setRequestid(proofContent.getpParams().getRequestid());
+		proofRequestInfos.setApplicantId(proofContent.getpParams().getApplicantId());
+		proofRequestInfos.setProofId(UUID.randomUUID().toString());
+		if (isSignProof) {
+			proofRequestInfos.setOpenidBeans(proofContent.getpParams().getOpenidTokens());
+		}
+		final var now = new Date();
+		proofRequestInfos.setCreatedDate(sdfIso8601.format(now));
+	}
 
-            tempFile.deleteOnExit();
+	private String alimProof(Template template, ProofContentWrapper proofContent, ProofBeanLibInfos proofLibInfos,
+			ProofBeanRequestInfos proofRequestInfos, ProofBeanObjectInfos proofObjectInfos) {
+		boolean isSignProof = proofContent.getSignedDocumentBytes() != null;
+		var rulesConf = "";
+		var responseError = "";
+		var encodedRespErr = "";
+		if (isSignProof) {
+			rulesConf = "rules=" + proofContent.getRapportSign().getRules().stream()
+					.map(c -> c.getClass().getSimpleName()).collect(Collectors.joining(","));
+			responseError = proofContent.getRapportSign().getListeErreurSignature().stream()
+					.map(ErreurSignature::getMessage).collect(Collectors.joining("; "));
+			encodedRespErr = new String(Base64.getEncoder().encode(responseError.getBytes()));
+		} else {
+			rulesConf = "rules=" + proofContent.getRapportCert().getRules().stream()
+					.map(c -> c.getClass().getSimpleName()).collect(Collectors.joining(","));
+		}
+		// Alimentation du template
+		final Map<String, Object> valueMap = new HashMap<>();
+		valueMap.put("comp", proofLibInfos.getComp());
+		valueMap.put("compVersionMajor", proofContent.getpParams().getVersion().getMajor());
+		valueMap.put("compVersionMinor", proofContent.getpParams().getVersion().getMinor());
+		valueMap.put("compVersionPatch", proofContent.getpParams().getVersion().getPatch());
+		valueMap.put("compVersionIteration", proofContent.getpParams().getVersion().getIteration());
+		valueMap.put("compVersionFull", proofContent.getpParams().getVersion().getFull());
+		valueMap.put("proofId", proofRequestInfos.getProofId());
+		valueMap.put("createdDate", proofRequestInfos.getCreatedDate());
+		valueMap.put("rulesConf", rulesConf);
+		valueMap.put("object", proofObjectInfos.getObject());
+		valueMap.put("type", proofObjectInfos.getType());
+		valueMap.put("certSubject", proofObjectInfos.getCertSubject());
+		valueMap.put("CAs", proofObjectInfos.getCas());
+		valueMap.put("CRLs", proofObjectInfos.getCrls());
+		valueMap.put("requesttype", proofRequestInfos.getRequestType());
+		valueMap.put("requestid", proofRequestInfos.getRequestid());
+		valueMap.put("prooftag", proofRequestInfos.getProofTag());
+		valueMap.put("applicantId", proofRequestInfos.getApplicantId());
 
-            cfg.setDirectoryForTemplateLoading(tempFile.getParentFile());
+		if (isSignProof) {
+			valueMap.put("certSignBase64Encoded", proofObjectInfos.getCertSignBase64Encoded());
+			valueMap.put("responseError", encodedRespErr);
+			valueMap.put("operationName", proofContent.getpParams().getOpName());
+			valueMap.put("responseStatus", "valide:" + proofContent.getRapportSign().isValide());
+			valueMap.put("OpenIdTokens", proofRequestInfos.getOpenidBeans());
+		}
 
-            FileUtils.copyInputStreamToFile(templateIS, tempFile);
+		final var out = new StringWriter();
+		try {
+			assert template != null;
+			template.process(valueMap, out);
+			out.close();
 
-            /* Sélection du template à utiliser pour générer la preuve */
-            template = cfg.getTemplate(tempFile.getName());
+		} catch (TemplateException | IOException e) {
+			LOG.error(ExceptionUtils.getStackTrace(e));
+		}
 
-            templateIS.close();
-        } catch (final IOException e1) {
-            LOG.error(ExceptionUtils.getStackTrace(e1));
-        }
+		return out.toString();
+	}
 
-        // Beans stockant les données requises pour générer la preuve.
-        final ProofBeanLibInfos proofLibInfos = new ProofBeanLibInfos();
-        final ProofBeanRequestInfos proofRequestInfos = new ProofBeanRequestInfos();
-        final ProofBeanObjectInfos proofObjectInfos = new ProofBeanObjectInfos();
-        // RequestInfos
-        proofRequestInfos.setRequestType(pParams.getRequestType());
-        proofRequestInfos.setProofTag(pParams.getProofTag());
-        proofRequestInfos.setRequestid(pParams.getRequestid());
-        proofRequestInfos.setApplicantId(pParams.getApplicantId());
+	/**
+	 * Proof from verif sign.
+	 *
+	 * @param signedDocumentBytes the signed document's bytes
+	 * @param rapport             the rapport
+	 * @param bundleCA            the bundle CA
+	 * @param crls                the crls
+	 * @param pParams             the params
+	 * @return the string
+	 */
+	public String proofFromVerifSign(final byte[] signedDocumentBytes, RapportValidationSignature rapport,
+			CommonTrustedCertificateSource bundleCA, Collection<byte[]> crls, ProofParameters pParams) {
+		final var proofContent = new ProofContentWrapper();
+		proofContent.setSignedDocumentBytes(signedDocumentBytes);
+		proofContent.setRapportSign(rapport);
+		proofContent.setBundleCA(bundleCA);
+		proofContent.setCrls(crls);
+		proofContent.setpParams(pParams);
 
-        proofRequestInfos.setProofId(UUID.randomUUID().toString());
-        final Date now = new Date();
-        proofRequestInfos.setCreatedDate(sdfIso8601.format(now));
-        // ObjectInfos
-        proofObjectInfos.setType("CERT");
+		return makeGenericProof(proofContent);
+	}
 
-        if (!rapport.getRapportCertificatDSS().getDiagnosticDataJaxb().getUsedCertificates().isEmpty()) {
-            final String certificateId = rapport.getRapportCertificatDSS().getDiagnosticDataJaxb()
-                    .getUsedCertificates().get(0).getId();
-            proofObjectInfos.setCertSubject(rapport.getRapportCertificatDSS().getDiagnosticData()
-                    .getCertificateDN(certificateId));
-            proofObjectInfos.setObject(getCertificateBase64Encoded(rapport.getRapportCertificatDSS()));
-        }
+	/**
+	 * Proof from verif cert.
+	 *
+	 * @param rapport  the rcw
+	 * @param bundleCA the bundle CA
+	 * @param crls     the crls
+	 * @param pParams  the params
+	 * @return the string
+	 */
+	public String proofFromVerifCert(RapportValidationCertificat rapport, CommonTrustedCertificateSource bundleCA,
+			Collection<byte[]> crls, ProofParameters pParams) {
+		final var proofContent = new ProofContentWrapper();
+		proofContent.setRapportCert(rapport);
+		proofContent.setBundleCA(bundleCA);
+		proofContent.setCrls(crls);
+		proofContent.setpParams(pParams);
 
-        // Autorités de confiance
-        final List<CABean> listCa = new ArrayList<>();
-        for (final CertificateToken cToken : bundleCA.getCertificates()) {
-            final CABean caBean = new CABean();
-            if (cToken.getCertificate().getIssuerX500Principal() != null) {
-                caBean.setIssuerName(cToken.getCertificate().getIssuerX500Principal().getName());
-            }
-            caBean.setSerialNumber(cToken.getSerialNumber().toString());
-            caBean.setBase64Encoded(Base64.getEncoder().encodeToString(cToken.getEncoded()));
-            caBean.setDigestAlgo(DigestAlgorithm.SHA256.getName());
-            caBean.setDigestValue(Base64.getEncoder().encodeToString(cToken.getDigest(DigestAlgorithm.SHA256)));
-            listCa.add(caBean);
+		return makeGenericProof(proofContent);
+	}
 
-        }
-        proofObjectInfos.setCas(listCa);
-        // CRL
-        final List<CRLBean> listCrl = new ArrayList<>();
-        final InputStream[] valuesCRL = crls.stream().map(ByteArrayInputStream::new)
-                .toArray(ByteArrayInputStream[]::new);
+	/**
+	 * Gets the certificate base 64 encoded.
+	 *
+	 * @param dssReport the dss report
+	 * @return the certificate base 64 encoded
+	 */
+	private String getCertificateBase64Encoded(AbstractReports dssReport) {
+		final List<XmlSignature> signatures = dssReport.getDiagnosticDataJaxb().getSignatures();
+		final var sb = new StringBuilder();
+		for (final XmlSignature signature : signatures) {
+			if (signature.getSigningCertificate() != null) {
+				// Id du certificat à récupérer
+				final String id = signature.getSigningCertificate().getCertificate().getId();
+				// On récupère tous les certificats de signature
+				final CertificateWrapper certificate = dssReport.getDiagnosticData().getUsedCertificateById(id);
 
-        for (final InputStream inStream : valuesCRL) {
-            try {
-                final CRLBean crlBean = new CRLBean();
-                final CertificateFactory cf;
-
-                cf = CertificateFactory.getInstance("X.509");
-
-                final X509CRL crl = (X509CRL) cf.generateCRL(inStream);
-                crlBean.setBase64Encoded(Base64.getEncoder().encodeToString(crl.getEncoded()));
-                crlBean.setIssuerName(crl.getIssuerX500Principal().getName());
-                crlBean.setIssueTime(sdfIso8601.format(crl.getThisUpdate()));
-                final MessageDigest md = MessageDigest.getInstance("SHA-256");
-                final byte[] digestValueByte = md.digest(crl.getEncoded());
-                final String digestValue = Base64.getEncoder().encodeToString(digestValueByte);
-                crlBean.setDigestAlgo(org.apache.xml.security.algorithms.MessageDigestAlgorithm.ALGO_ID_DIGEST_SHA256);
-                crlBean.setDigestValue(digestValue);
-                listCrl.add(crlBean);
-                inStream.close();
-            } catch (GeneralSecurityException | IOException e) {
-                LOG.error(ExceptionUtils.getStackTrace(e));
-            }
-        }
-
-        final String rulesConf = "rules=" + rapport.getRules().stream().map(c -> c.getClass().getSimpleName())
-                .collect(Collectors.joining(","));
-        proofObjectInfos.setCrls(listCrl);
-        // Alimentation du template
-        final Map<String, Object> valueMap = new HashMap<>();
-        valueMap.put("comp", proofLibInfos.getComp());
-        valueMap.put("compVersionMajor", pParams.getVersion().getMajor());
-        valueMap.put("compVersionMinor", pParams.getVersion().getMinor());
-        valueMap.put("compVersionPatch", pParams.getVersion().getPatch());
-        valueMap.put("compVersionIteration", pParams.getVersion().getIteration());
-        valueMap.put("compVersionFull", pParams.getVersion().getFull());
-        valueMap.put("proofId", proofRequestInfos.getProofId());
-        valueMap.put("createdDate", proofRequestInfos.getCreatedDate());
-        valueMap.put("rulesConf", rulesConf);
-        valueMap.put("object", proofObjectInfos.getObject());
-        valueMap.put("type", proofObjectInfos.getType());
-        valueMap.put("certSubject", proofObjectInfos.getCertSubject());
-        valueMap.put("CAs", proofObjectInfos.getCas());
-        valueMap.put("CRLs", proofObjectInfos.getCrls());
-        valueMap.put("requesttype", proofRequestInfos.getRequestType());
-        valueMap.put("requestid", proofRequestInfos.getRequestid());
-        valueMap.put("prooftag", proofRequestInfos.getProofTag());
-        valueMap.put("applicantId", proofRequestInfos.getApplicantId());
-        valueMap.put("responseStatus", "valide:" + rapport.isValide());
-
-        final StringWriter out = new StringWriter();
-        try {
-            assert template != null;
-            template.process(valueMap, out);
-            out.close();
-        } catch (TemplateException | IOException e) {
-            LOG.error(ExceptionUtils.getStackTrace(e));
-        }
-
-        return out.toString();
-    }
-
-    /**
-     * Gets the certificate base 64 encoded.
-     *
-     * @param dssReport the dss report
-     * @return the certificate base 64 encoded
-     */
-    private String getCertificateBase64Encoded(AbstractReports dssReport) {
-        final List<XmlSignature> signatures = dssReport.getDiagnosticDataJaxb().getSignatures();
-        final StringBuilder sb = new StringBuilder();
-        for (final XmlSignature signature : signatures) {
-            if (signature.getSigningCertificate() != null) {
-                // Id du certificat à récupérer
-                final String id = signature.getSigningCertificate().getCertificate().getId();
-                // On récupère tous les certificats de signature
-                final CertificateWrapper certificate = dssReport.getDiagnosticData().getUsedCertificateById(id);
-
-                // gérer la concaténation dans le cas où il y a plusieurs
-                // signatures.
-                sb.append(Base64.getEncoder().encodeToString(certificate.getBinaries()));
-            }
-        }
-        return sb.toString();
-    }
+				// gérer la concaténation dans le cas où il y a plusieurs
+				// signatures.
+				sb.append(Base64.getEncoder().encodeToString(certificate.getBinaries()));
+			}
+		}
+		return sb.toString();
+	}
 }
