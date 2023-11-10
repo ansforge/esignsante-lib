@@ -62,7 +62,7 @@ public final class Version {
      * @param iteration
      *          iteration. Must not be negative.
      */
-    public Version(int major, int minor, int patch, int iteration) {
+    public Version(int major, int minor, int patch, Integer iteration) {
         this.major = major;
         this.minor = minor;
         this.patch = patch;

@@ -13,9 +13,6 @@ import fr.gouv.esante.api.sign.service.impl.utils.Version;
  */
 public class ProofParameters {
 
-    /** The default major version of Esignsante. */
-    private static final int MAJOR = 2;
-
     /** The request type. */
     private String requestType;
 
@@ -51,7 +48,7 @@ public class ProofParameters {
         this.requestid = requestid;
         this.proofTag = proofTag;
         this.applicantId = applicantId;
-        this.version = new Version(MAJOR, 0, 0, 0);
+        this.version = new Version(2, 5, 0, null);
     }
 
     /**
@@ -90,7 +87,7 @@ public class ProofParameters {
         this.proofTag = proofTag;
         this.applicantId = applicantId;
         this.opName = opName;
-        this.version = new Version(MAJOR, 0, 0, 0);
+        this.version = new Version(2, 5, 0, null);
     }
 
     /**

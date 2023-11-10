@@ -4,10 +4,14 @@
 package fr.gouv.esante.api.sign.proof;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringWriter;
 import java.nio.file.Files;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermission;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.cert.CertificateFactory;
@@ -20,11 +24,13 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.SystemUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,7 +100,18 @@ public class ProofBuilder {
 			final InputStream templateIS = this.getClass().getClassLoader()
 					.getResourceAsStream(Vars.CONFDIR.getVar() + proofTemplate);
 
-			final var tempFile = Files.createTempFile("proofTemp", null).toFile();
+			final File tempFile;
+			if(SystemUtils.IS_OS_UNIX) {
+			  FileAttribute<Set<PosixFilePermission>> attr = PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"));
+			  tempFile = Files.createTempFile("proofTemp", null, attr).toFile(); // Compliant
+			}
+			else {
+			  tempFile = Files.createTempFile("proofTemp", null).toFile();  // Compliant
+			  boolean readableSet = tempFile.setReadable(true, true);
+			  boolean writableSet = tempFile.setWritable(true, true);
+			  boolean executableSet = tempFile.setExecutable(true, true);
+			  LOG.debug("readable set: "+readableSet+"; writable set: "+writableSet+"; executable set: "+executableSet);
+			}
 			tempFile.deleteOnExit();
 
 			cfg.setDirectoryForTemplateLoading(tempFile.getParentFile());
@@ -283,6 +300,8 @@ public class ProofBuilder {
 			valueMap.put("operationName", proofContent.getpParams().getOpName());
 			valueMap.put("responseStatus", "valide:" + proofContent.getRapportSign().isValide());
 			valueMap.put("OpenIdTokens", proofRequestInfos.getOpenidBeans());
+		} else {
+			valueMap.put("responseStatus", "valide:" + proofContent.getRapportCert().isValide());
 		}
 
 		final var out = new StringWriter();
