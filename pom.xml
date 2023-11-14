@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>fr.gouv.esante.api.sign</groupId>
 	<artifactId>esignsante-lib</artifactId>
-	<version>2.5.0-SNAPSHOT</version>
+	<version>2.5.0</version>
 	<name>esignsante-lib</name>
 	<packaging>jar</packaging>
 	<properties>
@@ -16,7 +14,7 @@
 	</properties>
 	<scm>
 		<developerConnection>${developperConnectionJenkinsfile}</developerConnection>
-		<tag>HEAD</tag>
+		<tag>esignsante-lib-2.5.0</tag>
 	</scm>
 	<distributionManagement>
 		<repository>
@@ -273,30 +271,20 @@
 						</goals>
 						<configuration>
 							<target>
-								<exec osfamily="Windows" executable="cmd.exe"
-									dir="${project.build.testOutputDirectory}/">
-									<arg
-										value="/c openssl.exe crl -inform DER -in ACI-EL-ORG-TEST.crl -out ACI-EL-ORG-TEST.pem" />
+								<exec osfamily="Windows" executable="cmd.exe" dir="${project.build.testOutputDirectory}/">
+									<arg value="/c openssl.exe crl -inform DER -in ACI-EL-ORG-TEST.crl -out ACI-EL-ORG-TEST.pem" />
 								</exec>
-								<exec osfamily="Windows" executable="cmd.exe"
-									dir="${project.build.testOutputDirectory}/">
-									<arg
-										value="/c openssl.exe crl -inform DER -in ACR-EL-TEST.crl -out ACR-EL-TEST.pem" />
+								<exec osfamily="Windows" executable="cmd.exe" dir="${project.build.testOutputDirectory}/">
+									<arg value="/c openssl.exe crl -inform DER -in ACR-EL-TEST.crl -out ACR-EL-TEST.pem" />
 								</exec>
-								<exec osfamily="Windows" executable="cmd.exe"
-									dir="${project.build.testOutputDirectory}/">
-									<arg
-										value="/c openssl.exe crl -inform DER -in ACR-ST-TEST.crl -out ACR-ST-TEST.pem" />
+								<exec osfamily="Windows" executable="cmd.exe" dir="${project.build.testOutputDirectory}/">
+									<arg value="/c openssl.exe crl -inform DER -in ACR-ST-TEST.crl -out ACR-ST-TEST.pem" />
 								</exec>
-								<exec osfamily="Windows" executable="cmd.exe"
-									dir="${project.build.testOutputDirectory}/">
-									<arg
-										value="/c type ACI-EL-ORG-TEST.pem ACR-EL-TEST.pem ACR-ST-TEST.pem&gt; ca-bundle.crl" />
+								<exec osfamily="Windows" executable="cmd.exe" dir="${project.build.testOutputDirectory}/">
+									<arg value="/c type ACI-EL-ORG-TEST.pem ACR-EL-TEST.pem ACR-ST-TEST.pem&gt; ca-bundle.crl" />
 								</exec>
-								<exec osfamily="unix" executable="/bin/bash"
-									dir="${project.build.testOutputDirectory}/">
-									<arg
-										value="${project.build.testOutputDirectory}/bundle-crl.sh" />
+								<exec osfamily="unix" executable="/bin/bash" dir="${project.build.testOutputDirectory}/">
+									<arg value="${project.build.testOutputDirectory}/bundle-crl.sh" />
 								</exec>
 							</target>
 						</configuration>
