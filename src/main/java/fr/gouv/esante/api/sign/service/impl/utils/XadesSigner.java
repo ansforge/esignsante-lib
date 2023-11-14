@@ -63,7 +63,7 @@ public class XadesSigner implements ISigner {
             parameters.setSignatureLevel(SignatureLevel.XAdES_BASELINE_B);
             // We choose the type of the signature packaging (ENVELOPED, ENVELOPING, DETACHED).
             parameters.setSignaturePackaging(SignaturePackaging.valueOf(sParams.getSignPackaging().toString()));
-
+            
             // Digest and Canonicalization algorithms
             parameters.setDigestAlgorithm(DigestAlgorithm.forName(sParams.getDigestAlgo().toString()));
             parameters.setSignedInfoCanonicalizationMethod(sParams.getCanonAlgo());
