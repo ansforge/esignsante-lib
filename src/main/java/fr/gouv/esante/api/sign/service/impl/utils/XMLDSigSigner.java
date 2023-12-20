@@ -357,7 +357,7 @@ public class XMLDSigSigner implements ISigner {
 			if (elements.getLength() == 1) {
 				return (Element) elements.item(0);
 			} else {
-				throw new EsignsanteServerException("L'élement à signer est repsésenté plus d'une fois ou n'existe pas");
+				throw new EsignsanteServerException("L'élement à signer "+elementToSign+" est repsésenté plus d'une fois ou n'existe pas.");
 			}
 		} else {
 			return doc.getDocumentElement();

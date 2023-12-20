@@ -415,17 +415,6 @@ public class SignatureParameters {
 		this.roles = roles;
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see java.lang.Object#toString()
-	 */
-	@Override
-	public String toString() {
-		return "SignParameters [signPackaging=" + signPackaging + ", digestAlgo=" + digestAlgo + ", canonAlgo="
-				+ canonAlgo + ", signId=" + signId + ", signValueId=" + signValueId + ", objectId=" + objectId + "]";
-	}
-
 	public String getElementToSign() {
 		return elementToSign;
 	}
@@ -440,6 +429,15 @@ public class SignatureParameters {
 
 	public void setElementBeforeInsertSignature(String elementBeforeInsertSignature) {
 		this.elementBeforeInsertSignature = elementBeforeInsertSignature;
+	}
+
+	@Override
+	public String toString() {
+		return "SignatureParameters [description=" + description + ", keyStore=" + keyStore + ", password=" + password
+				+ ", signPackaging=" + signPackaging + ", digestAlgo=" + digestAlgo + ", canonAlgo=" + canonAlgo
+				+ ", signId=" + signId + ", signValueId=" + signValueId + ", objectId=" + objectId + ", roles=" + roles
+				+ ", elementToSign=" + elementToSign + ", elementBeforeInsertSignature=" + elementBeforeInsertSignature
+				+ "]";
 	}
 
 }
