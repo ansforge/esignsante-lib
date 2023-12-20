@@ -15,7 +15,9 @@ import org.slf4j.LoggerFactory;
 
 import eu.europa.esig.dss.enumerations.DigestAlgorithm;
 import eu.europa.esig.dss.enumerations.SignatureLevel;
+import eu.europa.esig.dss.exception.IllegalInputException;
 import eu.europa.esig.dss.model.DSSDocument;
+import eu.europa.esig.dss.model.DSSException;
 import eu.europa.esig.dss.model.InMemoryDocument;
 import eu.europa.esig.dss.model.SignatureValue;
 import eu.europa.esig.dss.model.ToBeSigned;
@@ -29,6 +31,8 @@ import fr.gouv.esante.api.sign.bean.parameters.SignatureParameters;
 import fr.gouv.esante.api.sign.bean.rapports.RapportSignature;
 import fr.gouv.esante.api.sign.enums.Vars;
 import fr.gouv.esante.api.sign.utils.EsignsanteClientException;
+import fr.gouv.esante.api.sign.utils.EsignsanteException;
+import fr.gouv.esante.api.sign.utils.EsignsanteParseException;
 
 /**
  * The Class PadesSigner.
@@ -42,7 +46,7 @@ public class PadesSigner implements ISigner {
 
     @Override
     public RapportSignature sign(final byte[] doc, final SignatureParameters sParams)
-            throws EsignsanteClientException {
+            throws EsignsanteException {
     	// Instantiate signature report
         final RapportSignature result = new RapportSignature();
         
@@ -96,7 +100,10 @@ public class PadesSigner implements ISigner {
         } catch (final IOException e) {
             LOG.error(ExceptionUtils.getStackTrace(e));
             throw new EsignsanteClientException(Vars.CERTIFICAT_SIGN_MESSAGE.getVar());
-        }
+        } catch (final DSSException | IllegalInputException e) {
+			LOG.error(ExceptionUtils.getStackTrace(e));
+			throw new EsignsanteParseException(e);
+		}
         LOG.debug("Signature du fichier en Pades Baseline B terminée.");
         return result;
     }

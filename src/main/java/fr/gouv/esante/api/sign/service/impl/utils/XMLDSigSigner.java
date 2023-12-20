@@ -56,12 +56,15 @@ import org.xml.sax.SAXException;
 import com.google.common.collect.Lists;
 
 import eu.europa.esig.dss.enumerations.DigestAlgorithm;
+import eu.europa.esig.dss.exception.IllegalInputException;
+import eu.europa.esig.dss.model.DSSException;
 import fr.gouv.esante.api.sign.bean.parameters.SignatureParameters;
 import fr.gouv.esante.api.sign.bean.rapports.RapportSignature;
 import fr.gouv.esante.api.sign.enums.RestrictedSignaturePackaging;
 import fr.gouv.esante.api.sign.enums.Vars;
 import fr.gouv.esante.api.sign.utils.EsignsanteClientException;
 import fr.gouv.esante.api.sign.utils.EsignsanteException;
+import fr.gouv.esante.api.sign.utils.EsignsanteParseException;
 import fr.gouv.esante.api.sign.utils.EsignsanteServerException;
 
 /**
@@ -116,8 +119,11 @@ public class XMLDSigSigner implements ISigner {
 			LOG.debug("Signature du fichier en XMLDsig terminée.");
 			return result;
 		} catch (final TransformerException | IOException e) {
-			LOG.info(ExceptionUtils.getStackTrace(e));
+			LOG.error(ExceptionUtils.getStackTrace(e));
 			throw new EsignsanteClientException(e);
+		} catch (final DSSException | IllegalInputException e) {
+			LOG.error(ExceptionUtils.getStackTrace(e));
+			throw new EsignsanteParseException(e);
 		}
 	}
 
