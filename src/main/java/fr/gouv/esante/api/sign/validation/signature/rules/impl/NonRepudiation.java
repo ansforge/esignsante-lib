@@ -3,60 +3,38 @@
  */
 package fr.gouv.esante.api.sign.validation.signature.rules.impl;
 
-import java.util.Optional;
-
-import eu.europa.esig.dss.detailedreport.jaxb.XmlBasicBuildingBlocks;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlConstraint;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlStatus;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlSubXCV;
+import eu.europa.esig.dss.diagnostic.jaxb.XmlSignature;
 import fr.gouv.esante.api.sign.bean.rapports.RapportValidationSignature;
 import fr.gouv.esante.api.sign.enums.ErreurSignatureType;
+import fr.gouv.esante.api.sign.utils.ConstraintParser;
 
 /**
  * Vérifie la non répudiation de la signature.
  */
 public class NonRepudiation extends AbstractSignatureValidationVisitor {
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see fr.gouv.esante.api.sign.validation.signature.rules.impl.
-     * AbstractSignatureValidationVisitor#visit(fr.gouv.esante.api.sign.bean.
-     * rapports.RapportValidationSignature)
-     */
-    @Override
-    public void visit(RapportValidationSignature rapport) {
-        boolean passed = true;
-        for (XmlBasicBuildingBlocks bbb : rapport.getReports().getDetailedReportJaxb().getBasicBuildingBlocks()) {
-            if (bbb.getXCV() != null && bbb.getXCV().getSubXCV() != null) {
-                passed = isPassed(passed, bbb);
-            }
-        }
-        if (passed) {
-            log.info("Le certificat contient bien les usages requis pour la non répudiation. " +
-                    "La non répudiation est assurée.");
-        } else {
-            addError(rapport, ErreurSignatureType.CERTIFICAT_ABSENCE_USAGE_REQUIS_POUR_SIGNER);
-        }
-    }
+	/*
+	 * (non-Javadoc)
+	 *
+	 * @see fr.gouv.esante.api.sign.validation.signature.rules.impl.
+	 * AbstractSignatureValidationVisitor#visit(fr.gouv.esante.api.sign.bean.
+	 * rapports.RapportValidationSignature)
+	 */
+	@Override
+	public void visit(RapportValidationSignature rapport) {
+		// parse DSS report and analyse constraints related to this rule
+		final boolean passed = ConstraintParser.isSubXCVConstraintOK(rapport, "BBB_XCV_ISCGKU", "NON_REPUDIATION");
 
-    /**
-     * isValid constraint in bbb.
-     *
-     * @param passed passed
-     * @param bbb basic building block
-     * @return passed
-     */
-    private boolean isPassed(boolean passed, XmlBasicBuildingBlocks bbb) {
-        for (XmlSubXCV subXCV : bbb.getXCV().getSubXCV()) {
-            // Check si la signature du certificat est intacte et valide
-            final Optional<XmlConstraint> constraint = subXCV.getConstraint().stream().filter(c ->
-                    "BBB_XCV_ISCGKU".equalsIgnoreCase(c.getName().getKey())).findAny();
-
-            if (constraint.isPresent() && XmlStatus.NOT_OK.equals(constraint.get().getStatus())) {
-                passed = false;
-            }
-        }
-        return passed;
-    }
+		if (passed) {
+			log.info("Le certificat de signature contient bien l'usage requis de non-répudiation.");
+		} else {
+			addError(rapport, ErreurSignatureType.CERTIFICAT_ABSENCE_USAGE_REQUIS_POUR_SIGNER);
+			String dn = "";
+			for (XmlSignature signature : rapport.getReports().getDiagnosticDataJaxb().getSignatures()) {
+				dn = dn + rapport.getReports().getDiagnosticData().getSignatureById(signature.getId())
+						.getSigningCertificate().getCertificateDN();
+			}
+			log.info("DN du certificat: " + dn);
+		}
+	}
 }

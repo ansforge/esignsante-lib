@@ -78,6 +78,6 @@ public enum ErreurCertificatType {
      */
     @Override
     public String toString() {
-        return "[" + this.code + " ] " + this.message;
+        return "[" + this.code + "] " + this.message;
     }
 }

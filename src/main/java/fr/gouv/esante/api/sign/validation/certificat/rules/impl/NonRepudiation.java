@@ -9,8 +9,8 @@ import org.slf4j.LoggerFactory;
 import fr.gouv.esante.api.sign.bean.errors.ErreurCertificat;
 import fr.gouv.esante.api.sign.bean.rapports.RapportValidationCertificat;
 import fr.gouv.esante.api.sign.enums.ErreurCertificatType;
+import fr.gouv.esante.api.sign.utils.ConstraintParser;
 import fr.gouv.esante.api.sign.validation.certificat.rules.ICertificatVisitor;
-import fr.gouv.esante.api.sign.validation.certificat.utils.ConstraintParser;
 
 /**
  * Vérifie les usages du certificat.

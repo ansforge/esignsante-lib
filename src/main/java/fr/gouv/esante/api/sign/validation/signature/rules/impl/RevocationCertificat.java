@@ -3,14 +3,11 @@
  */
 package fr.gouv.esante.api.sign.validation.signature.rules.impl;
 
-import java.util.Optional;
-
-import eu.europa.esig.dss.detailedreport.jaxb.XmlBasicBuildingBlocks;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlConstraint;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlStatus;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlSubXCV;
+import eu.europa.esig.dss.diagnostic.DiagnosticData;
+import eu.europa.esig.dss.diagnostic.jaxb.XmlSignature;
 import fr.gouv.esante.api.sign.bean.rapports.RapportValidationSignature;
 import fr.gouv.esante.api.sign.enums.ErreurSignatureType;
+import fr.gouv.esante.api.sign.utils.ConstraintParser;
 
 /**
  * Vérifie que le certificat utilisé pour signer n'est pas révoqué. Si le
@@ -21,49 +18,40 @@ import fr.gouv.esante.api.sign.enums.ErreurSignatureType;
  */
 public class RevocationCertificat extends AbstractSignatureValidationVisitor {
 
-    /*
-     * (non-Javadoc)
-     * 
-     * @see fr.gouv.esante.api.sign.validation.signature.rules.impl.
-     * AbstractSignatureValidationVisitor#visit(fr.gouv.esante.api.sign.bean.
-     * rapports.RapportValidationSignature)
-     */
-    @Override
-    public void visit(RapportValidationSignature rapport) {
-        boolean passed = true;
-        for (XmlBasicBuildingBlocks bbb : rapport.getReports().getDetailedReportJaxb().getBasicBuildingBlocks()) {
-            if (bbb.getXCV() != null && bbb.getXCV().getSubXCV() != null) {
-                passed = isPassed(passed, bbb);
-            }
-        }
-
-        if (passed) {
-            // affichage du message informatif dans les logs
-            // suite à la non révocation du certificat.
-            log.info("Le certificat n'est pas revoqué.");
-        } else {
-            addError(rapport, ErreurSignatureType.CERTIFICAT_REVOQUE);
-        }
-    }
-
-    /**
-     * is valid constraint for bbb.
-     *
-     * @param passed passed
-     * @param bbb basic building block
-     * @return passed
-     */
-    private boolean isPassed(boolean passed, XmlBasicBuildingBlocks bbb) {
-        for (XmlSubXCV subXCV : bbb.getXCV().getSubXCV()) {
-            // Check si la signature du certificat est intacte et valide
-            final Optional<XmlConstraint> constraint = subXCV.getConstraint().stream().filter(c ->
-                    "BBB_XCV_ISCR".equalsIgnoreCase(c.getName().getKey())).findAny();
-
-            if (constraint.isPresent() && XmlStatus.NOT_OK.equals(constraint.get().getStatus())) {
-                passed = false;
-            }
-        }
-        return passed;
-    }
-
+	/*
+	 * (non-Javadoc)
+	 * 
+	 * @see fr.gouv.esante.api.sign.validation.signature.rules.impl.
+	 * AbstractSignatureValidationVisitor#visit(fr.gouv.esante.api.sign.bean.
+	 * rapports.RapportValidationSignature)
+	 */
+	@Override
+	public void visit(RapportValidationSignature rapport) {
+		// vérifier si le certificat n'est pas revoqué.
+		String constraintName = "BBB_XCV_ISCR";
+		boolean passed = ConstraintParser.doesConstraintExist(rapport, constraintName);
+		if (!passed) {
+			log.info("La révocation du certificat de signature ne peut être vérifiée.");
+		} else {
+			passed = ConstraintParser.isSubXCVConstraintOK(rapport, constraintName, null);
+			if (passed) {
+				log.info("Le certificat de signature n'est pas revoqué.");
+			} else {
+				addError(rapport, ErreurSignatureType.CERTIFICAT_REVOQUE);
+				log.info(rapport.getReports().getXmlDiagnosticData());
+				String dn = "";
+				for (XmlSignature signature : rapport.getReports().getDiagnosticDataJaxb().getSignatures()) {
+					DiagnosticData ddata = rapport.getReports().getDiagnosticData();
+					if (ddata.getSignatureById(signature.getId()) != null
+							&& ddata.getSignatureById(signature.getId()).getSigningCertificate() != null) {
+						dn = dn + rapport.getReports().getDiagnosticData().getSignatureById(signature.getId())
+								.getSigningCertificate().getCertificateDN();
+					}
+				}
+				if (dn != "") {
+					log.info("DN du certificat: " + dn);
+				}
+			}
+		}
+	}
 }

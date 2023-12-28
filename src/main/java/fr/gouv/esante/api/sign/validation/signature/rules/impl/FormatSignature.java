@@ -32,6 +32,7 @@ public class FormatSignature extends AbstractSignatureValidationVisitor {
 		boolean pdf = false;
 
 		for (XmlSignature signature : rapport.getReports().getDiagnosticDataJaxb().getSignatures()) {
+			log.info("Format d'une des signatures trouvé: "+signature.getSignatureFormat().toString());
 			if (SignatureLevel.PAdES_BASELINE_B.toString().contentEquals(signature.getSignatureFormat().toString())) {
 				pdf = true;
 			}

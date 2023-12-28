@@ -3,14 +3,10 @@
  */
 package fr.gouv.esante.api.sign.validation.signature.rules.impl;
 
-import java.util.Optional;
-
-import eu.europa.esig.dss.detailedreport.jaxb.XmlBasicBuildingBlocks;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlConstraint;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlStatus;
-import eu.europa.esig.dss.detailedreport.jaxb.XmlSubXCV;
+import eu.europa.esig.dss.diagnostic.jaxb.XmlSignature;
 import fr.gouv.esante.api.sign.bean.rapports.RapportValidationSignature;
 import fr.gouv.esante.api.sign.enums.ErreurSignatureType;
+import fr.gouv.esante.api.sign.utils.ConstraintParser;
 
 /**
  * Vérifie que le certificat n'est pas expiré. Dans le cas où la date de
@@ -19,47 +15,36 @@ import fr.gouv.esante.api.sign.enums.ErreurSignatureType;
  */
 public class ExpirationCertificat extends AbstractSignatureValidationVisitor {
 
-    /*
-     * (non-Javadoc)
-     * 
-     * @see fr.gouv.esante.api.sign.validation.signature.rules.impl.
-     * AbstractSignatureValidationVisitor#visit(fr.gouv.esante.api.sign.bean.
-     * rapports.RapportValidationSignature)
-     */
-    @Override
-    public void visit(RapportValidationSignature rapport) {
-        boolean passed = true; // init
-        for (XmlBasicBuildingBlocks bbb : rapport.getReports().getDetailedReportJaxb().getBasicBuildingBlocks()) {
-            if (bbb.getXCV() != null && bbb.getXCV().getSubXCV() != null) { // check access to sub elements
-                passed = isPassed(passed, bbb);
-            }
-        }
-        if (passed) {
-            log.info("Le certificat utilisé dans la signature n'était pas expiré au moment de la signature.");
-        } else {
-            addError(rapport, ErreurSignatureType.CERTIFICAT_EXPIRE);
-        }
-    }
-
-
-    /**
-     * isValid constraint in bbb.
-     *
-     * @param passed passed
-     * @param bbb basic build block
-     * @return passed
-     */
-    private boolean isPassed(boolean passed, XmlBasicBuildingBlocks bbb) {
-        for (XmlSubXCV subXCV : bbb.getXCV().getSubXCV()) {
-            // Check si la signature du certificat est intacte et valide
-            final Optional<XmlConstraint> constraint = subXCV.getConstraint().stream().filter(c ->
-                    "BBB_XCV_ICTIVRSC".equalsIgnoreCase(c.getName().getKey())).findAny();
-
-            if (constraint.isPresent() && XmlStatus.NOT_OK.equals(constraint.get().getStatus())) {
-                passed = false; // fail rule
-            }
-        }
-        return passed;
-    }
-
+	/*
+	 * (non-Javadoc)
+	 * 
+	 * @see fr.gouv.esante.api.sign.validation.signature.rules.impl.
+	 * AbstractSignatureValidationVisitor#visit(fr.gouv.esante.api.sign.bean.
+	 * rapports.RapportValidationSignature)
+	 */
+	@Override
+	public void visit(RapportValidationSignature rapport) {
+		String constraintName = "BBB_XCV_ICTIVRSC";
+		boolean passed = ConstraintParser.doesConstraintExist(rapport, constraintName);
+		if (!passed) {
+			log.info("L'expiration du certificat de signature ne peut être vérifiée.");
+		} else {
+			passed = ConstraintParser.isSubXCVConstraintOK(rapport, "BBB_XCV_ICTIVRSC", null);
+			if (passed) {
+				log.info("Le certificat utilisé dans la signature n'était pas expiré au moment de la signature.");
+			} else {
+				addError(rapport, ErreurSignatureType.CERTIFICAT_EXPIRE);
+				String dn = "";
+				String expirationDate = "";
+				for (XmlSignature signature : rapport.getReports().getDiagnosticDataJaxb().getSignatures()) {
+					dn = dn + rapport.getReports().getDiagnosticData().getSignatureById(signature.getId())
+							.getSigningCertificate().getCertificateDN();
+					expirationDate = expirationDate + rapport.getReports().getDiagnosticData()
+							.getSignatureById(signature.getId()).getSigningCertificate().getNotAfter();
+				}
+				log.info("DN du certificat: " + dn);
+				log.info("Date d'expiration du certificat: " + expirationDate);
+			}
+		}
+	}
 }

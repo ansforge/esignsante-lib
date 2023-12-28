@@ -24,16 +24,16 @@ public enum ErreurSignatureType {
     /**
      * enum:Le certificat est révoqué.
      */
-    CERTIFICAT_REVOQUE("ERSIGN04", "Le certificat est révoqué."),
+    CERTIFICAT_REVOQUE("ERSIGN04", "Le certificat de signature est révoqué."),
     /**
      * enum:Le certificat valide est expiré.
      */
-    CERTIFICAT_EXPIRE("ERSIGN05", "Le certificat est expiré."),
+    CERTIFICAT_EXPIRE("ERSIGN05", "Le certificat de signature est expiré."),
     /**
      * enum:Le certificat ne contient pas l’usage requis pour signer.
      */
     CERTIFICAT_ABSENCE_USAGE_REQUIS_POUR_SIGNER("ERSIGN06",
-            "Le certificat ne contient pas l’usage requis pour signer."),
+            "Le certificat ne contient pas l’usage requis pour signer - l'usage de non-répudiation est absent."),
     /**
      * enum:La signature n’est pas dans le format attendu (XADES profil BASELINE-B).
      */
