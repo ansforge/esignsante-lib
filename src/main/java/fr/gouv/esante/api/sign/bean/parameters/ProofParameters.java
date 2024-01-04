@@ -48,7 +48,7 @@ public class ProofParameters {
         this.requestid = requestid;
         this.proofTag = proofTag;
         this.applicantId = applicantId;
-        this.version = new Version(2, 5, 0, null);
+        this.version = new Version(2, 5, 5);
     }
 
     /**
@@ -87,7 +87,7 @@ public class ProofParameters {
         this.proofTag = proofTag;
         this.applicantId = applicantId;
         this.opName = opName;
-        this.version = new Version(2, 5, 0, null);
+        this.version = new Version(2, 5, 5);
     }
 
     /**

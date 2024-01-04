@@ -279,7 +279,6 @@ public class ProofBuilder {
 		valueMap.put("compVersionMajor", proofContent.getpParams().getVersion().getMajor());
 		valueMap.put("compVersionMinor", proofContent.getpParams().getVersion().getMinor());
 		valueMap.put("compVersionPatch", proofContent.getpParams().getVersion().getPatch());
-		valueMap.put("compVersionIteration", proofContent.getpParams().getVersion().getIteration());
 		valueMap.put("compVersionFull", proofContent.getpParams().getVersion().getFull());
 		valueMap.put("proofId", proofRequestInfos.getProofId());
 		valueMap.put("createdDate", proofRequestInfos.getCreatedDate());

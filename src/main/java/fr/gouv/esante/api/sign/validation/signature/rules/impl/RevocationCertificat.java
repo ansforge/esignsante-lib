@@ -48,7 +48,7 @@ public class RevocationCertificat extends AbstractSignatureValidationVisitor {
 								.getSigningCertificate().getCertificateDN();
 					}
 				}
-				if (dn != "") {
+				if (!"".equals(dn)){
 					log.info("DN du certificat: " + dn);
 				}
 			}

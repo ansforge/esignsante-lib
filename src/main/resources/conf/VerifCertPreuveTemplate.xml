@@ -5,8 +5,9 @@
 	<xns:ASIPProofInfo>
 		<xns:Version>
 			<xns:Name>${comp}</xns:Name>
-			<xns:Major>${compVersionMajor}.${compVersionMinor}</xns:Major>
-			<xns:Minor>${compVersionPatch}.${compVersionIteration}</xns:Minor>
+			<xns:Major>${compVersionMajor}</xns:Major>
+			<xns:Minor>${compVersionMinor}</xns:Minor>
+			<xns:Patch>${compVersionPatch}</xns:Patch>
 			<xns:Full>${compVersionFull}</xns:Full>
 		</xns:Version>
 		<xns:ProofId>${proofId}</xns:ProofId>
