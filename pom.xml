@@ -194,8 +194,7 @@
 							<goal>wget</goal>
 						</goals>
 						<configuration>
-							<url>
-								${artifactory.hostname}/artifactory/crl/ACR-EL-TEST.crl</url>
+							<url>http://igc-sante.esante.gouv.fr/CRL/ACR-EL-TEST.crl</url>
 							<outputFileName>ACR-EL-TEST.crl</outputFileName>
 							<!-- default target location, just to demonstrate
 							the parameter -->
@@ -214,8 +213,7 @@
 							<goal>wget</goal>
 						</goals>
 						<configuration>
-							<url>
-								${artifactory.hostname}/artifactory/crl/ACI-EL-ORG-TEST.crl</url>
+							<url>http://igc-sante.esante.gouv.fr/CRL/ACI-EL-ORG-TEST.crl</url>
 							<outputFileName>ACI-EL-ORG-TEST.crl</outputFileName>
 							<!-- default target location, just to demonstrate
 							the parameter -->
@@ -234,8 +232,7 @@
 							<goal>wget</goal>
 						</goals>
 						<configuration>
-							<url>
-								${artifactory.hostname}/artifactory/crl/ACR-ST-TEST.crl</url>
+							<url>http://igc-sante.esante.gouv.fr/CRL/ACR-ST-TEST.crl</url>
 							<outputFileName>ACR-ST-TEST.crl</outputFileName>
 							<!-- default target location, just to demonstrate
 							the parameter -->
@@ -245,10 +242,9 @@
 							<skipCache>true</skipCache>
 						</configuration>
 					</execution>
+					<!--
 					<execution>
 						<id>download-openssl-exe</id>
-						<!-- the wget goal actually binds itself to this phase
-						by default -->
 						<phase>generate-test-resources</phase>
 						<goals>
 							<goal>wget</goal>
@@ -257,13 +253,13 @@
 							<url>
 								${artifactory.hostname}/artifactory/ext-release-local/org/openssl/1.0.2c/openssl.exe</url>
 							<outputFileName>openssl.exe</outputFileName>
-							<!-- default target location, just to demonstrate
-							the parameter -->
+	
 							<outputDirectory>
 								${project.build.testOutputDirectory}</outputDirectory>
 							<overwrite>false</overwrite>
 						</configuration>
 					</execution>
+					-->
 				</executions>
 			</plugin>
 			<plugin>

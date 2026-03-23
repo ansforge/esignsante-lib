@@ -14,3 +14,11 @@
 # /src/test/resources/certificates/
 /src/test/resources/certificates/ca-bundle.crl
 /target/
+
+.github
+
+.vscode/
+
+#les tests sont dans un projet spécifique "esignsante-lib-test"... 
+#pour s'implification de la publication sur le GitHub public.
+/src/test
