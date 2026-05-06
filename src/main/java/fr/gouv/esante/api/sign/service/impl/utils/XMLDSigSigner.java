@@ -56,7 +56,7 @@ import org.xml.sax.SAXException;
 import com.google.common.collect.Lists;
 
 import eu.europa.esig.dss.enumerations.DigestAlgorithm;
-import eu.europa.esig.dss.exception.IllegalInputException;
+import eu.europa.esig.dss.spi.exception.IllegalInputException;
 import eu.europa.esig.dss.model.DSSException;
 import fr.gouv.esante.api.sign.bean.parameters.SignatureParameters;
 import fr.gouv.esante.api.sign.bean.rapports.RapportSignature;

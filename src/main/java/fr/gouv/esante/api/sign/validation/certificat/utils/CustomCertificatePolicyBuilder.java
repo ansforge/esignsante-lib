@@ -8,7 +8,7 @@ import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.util.List;
 
-import javax.xml.bind.JAXBException;
+import jakarta.xml.bind.JAXBException;
 import javax.xml.stream.XMLStreamException;
 
 import org.slf4j.Logger;

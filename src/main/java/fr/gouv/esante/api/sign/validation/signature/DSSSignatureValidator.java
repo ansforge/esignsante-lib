@@ -25,7 +25,7 @@ import eu.europa.esig.dss.detailedreport.jaxb.XmlSignature;
 import eu.europa.esig.dss.enumerations.Indication;
 import eu.europa.esig.dss.enumerations.SignatureLevel;
 import eu.europa.esig.dss.enumerations.TokenExtractionStrategy;
-import eu.europa.esig.dss.exception.IllegalInputException;
+import eu.europa.esig.dss.spi.exception.IllegalInputException;
 import eu.europa.esig.dss.model.DSSDocument;
 import eu.europa.esig.dss.model.DSSException;
 import eu.europa.esig.dss.model.InMemoryDocument;
@@ -34,13 +34,14 @@ import eu.europa.esig.dss.pades.validation.PDFDocumentValidator;
 import eu.europa.esig.dss.spi.x509.CommonTrustedCertificateSource;
 import eu.europa.esig.dss.spi.x509.revocation.RevocationSource;
 import eu.europa.esig.dss.utils.Utils;
-import eu.europa.esig.dss.validation.AdvancedSignature;
-import eu.europa.esig.dss.validation.CertificateVerifier;
-import eu.europa.esig.dss.validation.CommonCertificateVerifier;
+import eu.europa.esig.dss.spi.signature.AdvancedSignature;
+import eu.europa.esig.dss.spi.validation.CertificateVerifier;
+import eu.europa.esig.dss.spi.validation.CommonCertificateVerifier;
 import eu.europa.esig.dss.validation.SignedDocumentValidator;
-import eu.europa.esig.dss.validation.executor.ValidationLevel;
+import eu.europa.esig.dss.enumerations.ValidationLevel;
 import eu.europa.esig.dss.validation.reports.Reports;
 import eu.europa.esig.dss.xades.DSSXMLUtils;
+import eu.europa.esig.dss.xml.utils.DomUtils;
 import eu.europa.esig.dss.xades.validation.XAdESSignature;
 import eu.europa.esig.dss.xades.validation.XMLDocumentValidator;
 import fr.gouv.esante.api.sign.bean.metadata.MetaDatum;
@@ -355,7 +356,7 @@ public class DSSSignatureValidator {
 				.getElementsByTagNameNS(javax.xml.crypto.dsig.XMLSignature.XMLNS, "Signature");
 
 		signatureNodeList.item(0).getParentNode().removeChild(signatureNodeList.item(0));
-		result.add(new InMemoryDocument(DSSXMLUtils.serializeNode(xmlDoc.getRootElement())));
+		result.add(new InMemoryDocument(DomUtils.serializeNode(xmlDoc.getRootElement())));
 
 		return result;
 	}
@@ -407,7 +408,7 @@ public class DSSSignatureValidator {
 		}
 		if (firstChild != null) {
 			if (firstChild.getNodeType() == Node.ELEMENT_NODE) {
-				memDoc = new InMemoryDocument(DSSXMLUtils.serializeNode(firstChild));
+				memDoc = new InMemoryDocument(DomUtils.serializeNode(firstChild));
 			} else if (firstChild.getNodeType() == Node.TEXT_NODE) {
 				memDoc = new InMemoryDocument(Utils.fromBase64(firstChild.getTextContent()));
 			}

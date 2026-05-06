@@ -1,6 +1,8 @@
 # /
 /.classpath
 /.project
+/.idea
+/.vscode
 /.settings
 /test.pdf
 /test.txt
@@ -14,3 +16,5 @@
 # /src/test/resources/certificates/
 /src/test/resources/certificates/ca-bundle.crl
 /target/
+
+MIGRATION.md
