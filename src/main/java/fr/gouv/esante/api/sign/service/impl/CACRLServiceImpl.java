@@ -76,29 +76,44 @@ public class CACRLServiceImpl implements ICACRLService {
             // Lecture du fichier de bundle des CRLs
             final Map<String, byte[]> crlMap = this.crlFileReader.loadFileToBundle(bundleCrlFile, listRapportCRL);
 
-            // Si la lecture s'est bien passée, la liste des rapport doit être
-            // vide
+            // Si la lecture s'est bien passée, la liste des rapport doit être vide
             if (listRapportCRL.isEmpty()) {
-                this.crlValidator.validateCRL(crlMap, this.cacrlWrapper.getBundleCA(), listRapportCRL);
-                // Si tous les CRLs du nouveau bundle sont valides, alors le
-                // nouveau
-                // bundle
-                // remplace l'ancien
-                if (listRapportCRL.stream().allMatch(RapportCRL::isValide)) {
-                    this.cacrlWrapper.setBundleCRL(crlMap.values());
-                    LOG.info("Les CRLs sont chargés en mémoire.");
+                // Cas d'un bundle vide : le site hébergeant les CRLs était probablement indisponible.
+                if (crlMap.isEmpty()) {
+                    LOG.error("Le bundle CRL est vide : aucune CRL n'a pu être téléchargée (site potentiellement indisponible).");
+                    listRapportCRL.add(new RapportCRL(new ErreurCRL(ErreurCRLType.LECTURE_FICHIERS_BINAIRES_CRL_IMPOSSIBLE),
+                            null, null, false));
+                    conserverCrlsExistantes();
                 } else {
-                    // lancer un message de non chargement des CRLs en mémoire
-                    LOG.error("Les CRLs ne sont pas chargés en mémoire.");
+                    this.crlValidator.validateCRL(crlMap, this.cacrlWrapper.getBundleCA(), listRapportCRL);
+                    // Si tous les CRLs du nouveau bundle sont valides, alors le nouveau bundle remplace l'ancien
+                    if (listRapportCRL.stream().allMatch(RapportCRL::isValide)) {
+                        this.cacrlWrapper.setBundleCRL(crlMap.values());
+                        LOG.info("Les CRLs sont chargés en mémoire.");
+                    } else {
+                        conserverCrlsExistantes();
+                    }
                 }
+            } else {
+                conserverCrlsExistantes();
             }
         } else {
             listRapportCRL.add(new RapportCRL(new ErreurCRL(ErreurCRLType.LECTURE_FICHIERS_BINAIRES_CRL_IMPOSSIBLE),
                     null, null, false));
-            LOG.error("Les CRLs ne sont pas chargés en mémoire.");
+            conserverCrlsExistantes();
         }
 
         return listRapportCRL;
+    }
+
+    /**
+     * Conserve les CRLs déjà présentes en mémoire lorsqu'un rechargement échoue
+     * (site indisponible, bundle vide, fichier null). Aucune vérification de
+     * validité n'est effectuée : c'est DSS qui évaluera leur état lors des
+     * prochaines validations de signatures ou de certificats.
+     */
+    private void conserverCrlsExistantes() {
+        LOG.warn("Les CRLs n'ont pas pu être rechargées. Les CRLs existantes en mémoire sont conservées.");
     }
 
     /*

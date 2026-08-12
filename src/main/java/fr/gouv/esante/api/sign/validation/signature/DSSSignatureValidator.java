@@ -35,6 +35,7 @@ import eu.europa.esig.dss.spi.x509.CommonTrustedCertificateSource;
 import eu.europa.esig.dss.spi.x509.revocation.RevocationSource;
 import eu.europa.esig.dss.utils.Utils;
 import eu.europa.esig.dss.spi.signature.AdvancedSignature;
+import eu.europa.esig.dss.policy.EtsiValidationPolicy;
 import eu.europa.esig.dss.spi.validation.CertificateVerifier;
 import eu.europa.esig.dss.spi.validation.CommonCertificateVerifier;
 import eu.europa.esig.dss.validation.SignedDocumentValidator;
@@ -142,7 +143,7 @@ public class DSSSignatureValidator {
 			final CustomSignaturePolicyBuilder policyBuilder = new CustomSignaturePolicyBuilder(
 					rapportSignature.getSignatureLevel());
 			policyBuilder.build(rapportSignature.getRules());
-			reports = validator.validateDocument(policyBuilder.getPolicy());
+			reports = validator.validateDocument(new EtsiValidationPolicy(policyBuilder.getPolicy()));
 
 			rapportSignature.setValide(isValid(reports));
 
